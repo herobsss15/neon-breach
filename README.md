@@ -9,7 +9,7 @@ pip install -r requirements.txt
 python main.py
 ```
 ## Controles
-No menu, escolha **1 — Edgerunner (Fácil)**, **2 — Samurai (Médio)** ou **3 — Ghostrunner (Difícil)** e pressione Enter. Edgerunner é a opção inicial e mantém o balanceamento da v0.1. Reiniciar a partida mantém a dificuldade selecionada.
+Pressione Enter na tela inicial e escolha **1 — Edgerunner (Fácil)**, **2 — Samurai (Médio)** ou **3 — Ghostrunner (Difícil)**. Os comandos aparecem após a escolha. Pressione Enter para entrar na arena ou Esc para voltar uma tela. Edgerunner mantém o balanceamento da v0.1. Reiniciar a partida mantém a dificuldade selecionada.
 
 WASD: movimento; mouse: mira; clique esquerdo: katana e aparar projéteis; Shift: dash; Espaço: foco; Esc: pausa; Enter: iniciar/reiniciar.
 

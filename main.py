@@ -245,14 +245,22 @@ class Game:
         self.text('SAIDA LIBERADA' if not self.enemies else 'VIDA: 1',700,47,CYAN if not self.enemies else PINK,self.small)
         if self.state != 'play':
             overlay = pg.Surface((W,H),pg.SRCALPHA); overlay.fill((4,8,18,225)); s.blit(overlay,(0,0))
-            titles={'menu':'NEON//BREACH','lost':'SINAL PERDIDO','won':'BREACH COMPLETE','pause':'PAUSADO'}
-            self.text(titles[self.state],W//2,140,PINK if self.state=='lost' else CYAN,self.big,True)
+            titles={'menu':'NEON//BREACH','difficulty':'DIFICULDADE','briefing':'BRIEFING','lost':'SINAL PERDIDO','won':'BREACH COMPLETE','pause':'PAUSADO'}
+            title_y = {'menu': 225, 'difficulty': 190, 'briefing': 120}.get(self.state, 140)
+            self.text(titles[self.state],W//2,title_y,PINK if self.state=='lost' else CYAN,self.big,True)
             if self.state=='menu':
-                lines=['Infiltre a corporacao. Elimine 6 guardas. Alcance a saida.', 'WASD - mover  |  Mouse - mirar', 'Clique esquerdo - katana / aparar projeteis', 'SHIFT - dash invulneravel  |  ESPACO - desacelerar', 'ESC - pausar  |  Um tiro pode matar voce.']
+                self.text('One blade. One life. No second chances.', W//2, 290, WHITE, self.small, True)
+                self.text('ENTER - iniciar', W//2, 375, CYAN, self.font, True)
+                self.text('Q - sair', W//2, 415, WHITE, self.small, True)
+                lines = []
+            elif self.state=='difficulty':
                 for i, difficulty in enumerate(DIFFICULTIES.values(), 1):
-                    color = CYAN if difficulty == self.difficulty else WHITE
-                    self.text(f'{i} - {difficulty.name}', i*W//4, 453, color, self.font, True)
-                self.text('ENTER - iniciar  |  Q - sair', W//2, 510, WHITE, self.font, True)
+                    self.text(f'{i} - {difficulty.name}', W//2, 265+i*42, WHITE, self.font, True)
+                self.text('ESC - voltar', W//2, 465, WHITE, self.small, True)
+                lines = []
+            elif self.state=='briefing':
+                lines=['Infiltre a corporacao. Elimine 6 guardas. Alcance a saida.', 'WASD - mover  |  Mouse - mirar', 'Clique esquerdo - katana / aparar projeteis', 'SHIFT - dash invulneravel  |  ESPACO - desacelerar', 'ESC - pausar  |  Um tiro pode matar voce.']
+                self.text('ENTER - entrar na arena  |  ESC - voltar', W//2, 510, WHITE, self.font, True)
             elif self.state=='pause': lines=['ESC ou ENTER - continuar','R - reiniciar  |  Q - sair']
             else: lines=[f'Tempo: {self.elapsed:.1f}s | Alvos eliminados: {6-len(self.enemies)}/6','ENTER ou R - tentar novamente','M - menu  |  Q - sair']
             for i,line in enumerate(lines): self.text(line,W//2,230+i*38,WHITE,self.font,True)
@@ -266,12 +274,17 @@ class Game:
                 if event.type==pg.KEYDOWN:
                     k=event.key
                     if self.state!='play' and k==pg.K_q: return
-                    if self.state=='menu' and k in DIFFICULTIES:
+                    if self.state=='difficulty' and k in DIFFICULTIES:
                         self.difficulty = DIFFICULTIES[k]
+                        self.state='briefing'
                     elif k==pg.K_ESCAPE:
                         if self.state=='play': self.state='pause'
                         elif self.state=='pause': self.state='play'
-                    elif k==pg.K_RETURN and self.state!='play':
+                        elif self.state=='briefing': self.state='difficulty'
+                        elif self.state=='difficulty': self.state='menu'
+                    elif k==pg.K_RETURN and self.state=='menu':
+                        self.state='difficulty'
+                    elif k==pg.K_RETURN and self.state in ('briefing','pause','lost','won'):
                         if self.state!='pause': self.reset()
                         self.state='play'
                     elif k==pg.K_r and self.state in ('pause','lost','won'):
