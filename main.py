@@ -2,6 +2,7 @@
 import math
 import random
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 import pygame as pg
 
@@ -12,6 +13,26 @@ ROOT = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__
 ARENA = pg.Rect(24, 86, W-48, H-110)
 WALLS = [pg.Rect(245, 185, 75, 145), pg.Rect(640, 340, 75, 145), pg.Rect(435, 275, 90, 50)]
 EXIT = pg.Rect(854, 104, 64, 70)
+
+
+@dataclass(frozen=True)
+class Difficulty:
+    name: str
+    katana_range: float = 1.0
+    enemy_speed: float = 1.0
+    bullet_speed: float = 1.0
+    fire_rate: float = 1.0
+    dash_cooldown: float = 1.0
+    focus_drain: float = 1.0
+
+
+DIFFICULTIES = {
+    pg.K_1: Difficulty('Edgerunner (Facil)'),
+    pg.K_2: Difficulty('Samurai (Medio)', katana_range=.75, enemy_speed=1.25,
+                       bullet_speed=1.20, fire_rate=1.25, dash_cooldown=1.15, focus_drain=1.20),
+    pg.K_3: Difficulty('Ghostrunner (Dificil)', katana_range=.50, enemy_speed=1.60,
+                       bullet_speed=1.50, fire_rate=1.60, dash_cooldown=1.40, focus_drain=1.50),
+}
 
 
 def unit(v):
@@ -37,12 +58,13 @@ def clear_path(a, b):
 
 
 class Player:
-    def __init__(self):
+    def __init__(self, difficulty):
         self.pos = V(100, 480)
         self.aim = V(1, 0)
         self.dash_dir = V(1, 0)
         self.dash = self.cooldown = self.slash = self.attack_cd = 0.0
         self.focus = 1.0
+        self.dash_cooldown = .90 * difficulty.dash_cooldown
 
     def update(self, dt, keys, mouse):
         aim = unit(V(mouse)-self.pos)
@@ -62,22 +84,25 @@ class Player:
         if self.cooldown <= 0:
             direction = unit(V(keys[pg.K_d]-keys[pg.K_a], keys[pg.K_s]-keys[pg.K_w]))
             self.dash_dir = direction if direction.length_squared() else self.aim
-            self.dash, self.cooldown = .20, .90
+            self.dash, self.cooldown = .20, self.dash_cooldown
 
 
 class Enemy:
-    def __init__(self, x, y, delay):
+    def __init__(self, x, y, delay, difficulty):
         self.pos = V(x, y)
-        self.timer = delay
+        self.timer = delay / difficulty.fire_rate
+        self.shot_interval = 1.4 / difficulty.fire_rate
+        self.speed = 65 * difficulty.enemy_speed
+        self.bullet_speed = 310 * difficulty.bullet_speed
 
     def update(self, dt, player, bullets):
         delta = player.pos-self.pos
         if delta.length() > 180:
-            self.pos = move(self.pos, unit(delta)*65*dt, 14)
+            self.pos = move(self.pos, unit(delta)*self.speed*dt, 14)
         self.timer -= dt
         if self.timer <= 0 and clear_path(self.pos, player.pos):
-            bullets.append(Bullet(self.pos + unit(delta)*18, unit(delta)*310))
-            self.timer = 1.4
+            bullets.append(Bullet(self.pos + unit(delta)*18, unit(delta)*self.bullet_speed))
+            self.timer = self.shot_interval
 
 
 class Bullet:
@@ -100,6 +125,7 @@ class Game:
         self.big = pg.font.SysFont('consolas', 64, bold=True)
         self.small = pg.font.SysFont('consolas', 16)
         self.state = 'menu'
+        self.difficulty = DIFFICULTIES[pg.K_1]
         self.reset()
         try:
             pg.mixer.music.load(str(ROOT/'assets'/'Level3.mp3'))
@@ -109,8 +135,8 @@ class Game:
             pass
 
     def reset(self):
-        self.player = Player()
-        self.enemies = [Enemy(x,y,d) for x,y,d in [(160,130,1.3),(390,145,2.1),(580,145,2.8),(810,270,3.3),(410,470,1.9),(820,490,2.5)]]
+        self.player = Player(self.difficulty)
+        self.enemies = [Enemy(x,y,d,self.difficulty) for x,y,d in [(160,130,1.3),(390,145,2.1),(580,145,2.8),(810,270,3.3),(410,470,1.9),(820,490,2.5)]]
         self.bullets = []
         self.particles = []
         self.elapsed = 0
@@ -124,14 +150,15 @@ class Game:
         if aim.length_squared():
             p.aim = aim
         p.slash, p.attack_cd = .16, .28
+        reach = 100 * self.difficulty.katana_range
         for e in self.enemies[:]:
             delta = e.pos-p.pos
-            if delta.length() < 100 and (delta.length() < 20 or unit(delta).dot(p.aim) > .25) and clear_path(p.pos,e.pos):
+            if delta.length() < reach and (delta.length() < 20 or unit(delta).dot(p.aim) > .25) and clear_path(p.pos,e.pos):
                 self.enemies.remove(e)
                 self.burst(e.pos, PINK)
         for b in self.bullets[:]:
             delta = b.pos-p.pos
-            if delta.length() < 100 and (delta.length() < 15 or unit(delta).dot(p.aim) > .25):
+            if delta.length() < reach and (delta.length() < 15 or unit(delta).dot(p.aim) > .25):
                 self.bullets.remove(b)
                 self.burst(b.pos, CYAN)
 
@@ -143,7 +170,7 @@ class Game:
         p = self.player
         keys = pg.key.get_pressed()
         self.slow = bool(keys[pg.K_SPACE] and p.focus > .01)
-        p.focus = max(0,p.focus-dt*.58) if self.slow else min(1,p.focus+dt*.20)
+        p.focus = max(0,p.focus-dt*.58*self.difficulty.focus_drain) if self.slow else min(1,p.focus+dt*.20)
         world_dt = dt*(.30 if self.slow else 1)
         self.elapsed += dt
         was_dashing = p.dash > 0
@@ -201,7 +228,8 @@ class Game:
         pg.draw.circle(s,CYAN,p.pos,12,2)
         pg.draw.line(s,WHITE,p.pos+p.aim*9,p.pos+p.aim*29,3)
         if p.slash > 0:
-            points = [p.pos]+[p.pos+p.aim.rotate(a)*92 for a in range(-75,76,5)]
+            slash_radius = 92 * self.difficulty.katana_range
+            points = [p.pos]+[p.pos+p.aim.rotate(a)*slash_radius for a in range(-75,76,5)]
             overlay = pg.Surface((W,H),pg.SRCALPHA)
             pg.draw.polygon(overlay,(*CYAN,65),points)
             pg.draw.lines(overlay,(*CYAN,230),False,points[1:],4)
@@ -212,7 +240,7 @@ class Game:
         self.text(f'ALVOS: {len(self.enemies)}   TEMPO: {self.elapsed:05.1f}s',310,13)
         self.text('DASH',24,47,WHITE,self.small)
         self.text('FOCO',310,47,WHITE,self.small)
-        for x,ratio in [(90,1-p.cooldown/.90),(375,p.focus)]:
+        for x,ratio in [(90,1-p.cooldown/p.dash_cooldown),(375,p.focus)]:
             pg.draw.rect(s,(48,58,75),(x,49,150,9)); pg.draw.rect(s,CYAN,(x,49,int(150*max(0,min(1,ratio))),9))
         self.text('SAIDA LIBERADA' if not self.enemies else 'VIDA: 1',700,47,CYAN if not self.enemies else PINK,self.small)
         if self.state != 'play':
@@ -220,7 +248,11 @@ class Game:
             titles={'menu':'NEON//BREACH','lost':'SINAL PERDIDO','won':'BREACH COMPLETE','pause':'PAUSADO'}
             self.text(titles[self.state],W//2,140,PINK if self.state=='lost' else CYAN,self.big,True)
             if self.state=='menu':
-                lines=['Infiltre a corporacao. Elimine 6 guardas. Alcance a saida.', 'WASD - mover  |  Mouse - mirar', 'Clique esquerdo - katana / aparar projeteis', 'SHIFT - dash invulneravel  |  ESPACO - desacelerar', 'ESC - pausar  |  Um tiro pode matar voce.', 'ENTER - iniciar  |  Q - sair']
+                lines=['Infiltre a corporacao. Elimine 6 guardas. Alcance a saida.', 'WASD - mover  |  Mouse - mirar', 'Clique esquerdo - katana / aparar projeteis', 'SHIFT - dash invulneravel  |  ESPACO - desacelerar', 'ESC - pausar  |  Um tiro pode matar voce.']
+                for i, difficulty in enumerate(DIFFICULTIES.values(), 1):
+                    color = CYAN if difficulty == self.difficulty else WHITE
+                    self.text(f'{i} - {difficulty.name}', i*W//4, 453, color, self.font, True)
+                self.text('ENTER - iniciar  |  Q - sair', W//2, 510, WHITE, self.font, True)
             elif self.state=='pause': lines=['ESC ou ENTER - continuar','R - reiniciar  |  Q - sair']
             else: lines=[f'Tempo: {self.elapsed:.1f}s | Alvos eliminados: {6-len(self.enemies)}/6','ENTER ou R - tentar novamente','M - menu  |  Q - sair']
             for i,line in enumerate(lines): self.text(line,W//2,230+i*38,WHITE,self.font,True)
@@ -234,7 +266,9 @@ class Game:
                 if event.type==pg.KEYDOWN:
                     k=event.key
                     if self.state!='play' and k==pg.K_q: return
-                    if k==pg.K_ESCAPE:
+                    if self.state=='menu' and k in DIFFICULTIES:
+                        self.difficulty = DIFFICULTIES[k]
+                    elif k==pg.K_ESCAPE:
                         if self.state=='play': self.state='pause'
                         elif self.state=='pause': self.state='play'
                     elif k==pg.K_RETURN and self.state!='play':
