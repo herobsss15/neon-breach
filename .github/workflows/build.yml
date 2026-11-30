@@ -1,0 +1,21 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile main.py
+      - run: pyinstaller --onefile --windowed --name NeonBreach main.py
+      - run: Copy-Item assets dist/assets -Recurse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeonBreach-Windows
+          path: dist/
