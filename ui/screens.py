@@ -1,0 +1,64 @@
+import pygame as pg
+
+from game.difficulty import DEFAULT_DIFFICULTY, DIFFICULTIES
+from game.settings import CYAN, H, PINK, W, WHITE
+from game.states import State
+
+
+TITLES = {
+    State.MENU: 'NEON//BREACH',
+    State.DIFFICULTY: 'DIFICULDADE',
+    State.BRIEFING: 'BRIEFING',
+    State.LOST: 'SINAL PERDIDO',
+    State.WON: 'BREACH COMPLETE',
+    State.PAUSE: 'PAUSADO',
+}
+TITLE_Y = {State.MENU: 225, State.DIFFICULTY: 190, State.BRIEFING: 120}
+
+
+def draw_screen(ui, session, state, next_level):
+    overlay = pg.Surface((W, H), pg.SRCALPHA)
+    overlay.fill((4, 8, 18, 225))
+    ui.screen.blit(overlay, (0, 0))
+    color = PINK if state == State.LOST else CYAN
+    ui.text(TITLES[state], W//2, TITLE_Y.get(state, 140), color, ui.big, True)
+    if state == State.MENU:
+        ui.text('One blade. One life. No second chances.', W//2, 290, WHITE, ui.small, True)
+        ui.text('ENTER - iniciar', W//2, 375, CYAN, ui.font, True)
+        ui.text('Q - sair', W//2, 415, WHITE, ui.small, True)
+        return
+    if state == State.DIFFICULTY:
+        for i, (key, difficulty) in enumerate(DIFFICULTIES.items(), 1):
+            default = key == DEFAULT_DIFFICULTY
+            label = f'{i} - {difficulty.name}' + (' [padrao]' if default else '')
+            ui.text(label, W//2, 265+i*42, CYAN if default else WHITE, ui.font, True)
+        ui.text('ENTER - Samurai', W//2, 430, CYAN, ui.small, True)
+        ui.text('ESC - voltar', W//2, 465, WHITE, ui.small, True)
+        return
+    if state == State.BRIEFING:
+        lines = [
+            'Infiltre a corporacao. Elimine 6 guardas. Alcance a saida.',
+            'WASD - mover  |  Mouse - mirar',
+            'Clique esquerdo - katana / aparar projeteis',
+            'SHIFT - dash invulneravel  |  ESPACO - desacelerar',
+            'ESC - pausar  |  Um tiro pode matar voce.',
+        ]
+        ui.text('ENTER - entrar na arena  |  ESC - voltar', W//2, 510, WHITE, ui.font, True)
+    elif state == State.PAUSE:
+        lines = ['ESC ou ENTER - continuar', 'R - reiniciar fase  |  Q - sair']
+    else:
+        total = len(session.level.enemies)
+        lines = [f'Tempo: {session.elapsed:.1f}s | Alvos eliminados: {total-len(session.combat.enemies)}/{total}']
+        if state == State.WON and next_level is not None:
+            lines.extend([
+                f'Proxima fase: {next_level.name}',
+                next_level.hint,
+                'ENTER - avancar  |  R - repetir fase',
+            ])
+        elif state == State.WON:
+            lines.extend(['Campanha concluida', 'ENTER ou R - repetir fase'])
+        else:
+            lines.append('ENTER ou R - tentar novamente')
+        lines.append('M - menu  |  Q - sair')
+    for i, line in enumerate(lines):
+        ui.text(line, W//2, 230+i*38, WHITE, ui.font, True)
