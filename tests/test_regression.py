@@ -185,9 +185,34 @@ class GameRegressionTests(unittest.TestCase):
                 self.session.combat.enemies.clear()
                 with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
                     renderer.draw(self.game.campaign, State.WON)
-                labels = [call.args[0] for call in draw_text.call_args_list if call.args[2] == 430]
+                enemy_names = {'Enforcer', 'Ronin', 'Sentinel', 'Bulwark', 'Hunter'}
+                labels = [call.args[0] for call in draw_text.call_args_list if call.args[0] in enemy_names]
                 self.assertEqual(labels, expected)
                 self.game.campaign.advance()
+
+    def test_axiom_narrative_appears_during_briefing_and_victories(self):
+        renderer = self.game.renderer
+        self.press(pg.K_RETURN, pg.K_RETURN)
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        lines = [call.args[0] for call in draw_text.call_args_list]
+        self.assertIn('> COMMAND REJECTED', lines)
+        self.assertTrue(any('WASD' in line for line in lines))
+        self.press(pg.K_RETURN)
+        for line in (
+            'Seu corpo é propriedade da AXIOM Dynamics.',
+            'ORDEM ATUALIZADA: NEUTRALIZAR N-01.',
+            'ORIGIN: HUMAN             CONSENT: NOT REGISTERED',
+            '> No.',
+        ):
+            self.session.combat.enemies.clear()
+            self.session.player.pos = V(self.session.level.exit.center)
+            self.update()
+            self.assertEqual(self.game.state, State.WON)
+            with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+                renderer.draw(self.game.campaign, self.game.state)
+            self.assertIn(line, [call.args[0] for call in draw_text.call_args_list])
+            self.press(pg.K_RETURN)
 
     def test_projectile_death_shows_cover_and_parry_tips(self):
         self.start()

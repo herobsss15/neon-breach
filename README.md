@@ -1,6 +1,8 @@
 # NEON//BREACH
 Jogo de ação 2D com Pygame. Elimine todos os inimigos e alcance a saída em cada uma das quatro fases. Jogador e inimigos caem com um golpe válido. O dash protege contra ataques, e o escudo do Bulwark bloqueia golpes frontais.
 
+Você é N-01, uma unidade experimental da AXIOM Dynamics. Durante uma sincronização neural, você recusa uma ordem pela primeira vez. A campanha acompanha sua fuga pelos quatro setores da instalação e a descoberta de quem controla seu corpo.
+
 ## Execução local
 
 Use Python 3.12 ou superior. No Linux, execute na raiz do projeto:
@@ -21,7 +23,7 @@ WASD: movimento; mouse: mira; clique esquerdo: katana e aparar projéteis; Shift
 
 ## Campanha
 
-A tela de vitória mostra os nomes e a aparência dos inimigos da próxima arena.
+O briefing e as telas de vitória contam a fuga em transmissões curtas. Entre as fases, a tela também mostra os nomes e a aparência dos inimigos da próxima arena.
 
 1. **Corporate Breach** reúne seis Enforcers na arena original.
 2. **Security Lockdown** introduz os Ronins corpo a corpo e o tiro telegrafado do Sentinel.
