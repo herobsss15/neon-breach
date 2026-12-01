@@ -59,8 +59,8 @@ class GameRegressionTests(unittest.TestCase):
         for key in keys:
             self.assertTrue(self.game.handle_event(pg.event.Event(pg.KEYDOWN, key=key)))
 
-    def start(self, key=pg.K_RETURN):
-        self.press(pg.K_RETURN, key, pg.K_RETURN)
+    def start(self, key=DEFAULT_DIFFICULTY):
+        self.press(pg.K_RETURN, key, pg.K_RETURN, pg.K_RETURN)
         self.assertEqual(self.game.state, State.PLAY)
 
     def update(self, dt=.016):
@@ -96,7 +96,16 @@ class GameRegressionTests(unittest.TestCase):
         self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_2])
         self.press(pg.K_ESCAPE)
         self.assertEqual(self.game.state, State.DIFFICULTY)
-        self.press(pg.K_3, pg.K_RETURN)
+        self.press(pg.K_1, pg.K_3)
+        self.assertEqual(self.game.state, State.DIFFICULTY)
+        self.assertEqual(self.game.selected_difficulty, pg.K_3)
+        self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_2])
+        self.press(pg.K_RETURN)
+        self.assertEqual(self.game.state, State.BRIEFING)
+        self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_3])
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.selected_difficulty, pg.K_3)
+        self.press(pg.K_RETURN, pg.K_RETURN)
         session = self.session
         self.press(pg.K_ESCAPE)
         self.assertEqual(self.game.state, State.PAUSE)
@@ -161,6 +170,23 @@ class GameRegressionTests(unittest.TestCase):
         self.press(pg.K_RETURN)
         self.assertIsNot(self.session, previous)
         self.assertIs(self.session.level, LEVELS[-1])
+
+    def test_victory_previews_the_enemies_of_the_next_phase_once(self):
+        self.start()
+        renderer = self.game.renderer
+        for level_index, expected in enumerate((
+            ['Enforcer', 'Ronin', 'Sentinel'],
+            ['Enforcer', 'Ronin', 'Sentinel', 'Bulwark'],
+            ['Enforcer', 'Ronin', 'Sentinel', 'Bulwark', 'Hunter'],
+            [],
+        )):
+            with self.subTest(level=level_index + 1):
+                self.session.combat.enemies.clear()
+                with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+                    renderer.draw(self.game.campaign, State.WON)
+                labels = [call.args[0] for call in draw_text.call_args_list if call.args[2] == 430]
+                self.assertEqual(labels, expected)
+                self.game.campaign.advance()
 
     def test_audio_without_mixer(self):
         pg.mixer.quit()

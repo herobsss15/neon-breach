@@ -17,15 +17,15 @@ class Game:
         self.clock = pg.time.Clock()
         self.renderer = Renderer(screen)
         self.state = State.MENU
+        self.selected_difficulty = DEFAULT_DIFFICULTY
         self.campaign = Campaign(self.audio)
         self.audio.start_music()
 
     def handle_key(self, key: int) -> None:
         if key == pg.K_ESCAPE:
             self.state = BACK.get(self.state, self.state)
-        elif self.state == State.DIFFICULTY and (key in DIFFICULTIES or key == pg.K_RETURN):
-            self.campaign.choose_difficulty(DEFAULT_DIFFICULTY if key == pg.K_RETURN else key)
-            self.state = State.BRIEFING
+        elif self.state == State.DIFFICULTY and key in DIFFICULTIES:
+            self.selected_difficulty = key
         elif key == pg.K_RETURN:
             self.confirm()
         elif key == pg.K_r and self.state in RETRY_STATES:
@@ -39,7 +39,11 @@ class Game:
 
     def confirm(self) -> None:
         if self.state == State.MENU:
+            self.selected_difficulty = DEFAULT_DIFFICULTY
             self.state = State.DIFFICULTY
+        elif self.state == State.DIFFICULTY:
+            self.campaign.choose_difficulty(self.selected_difficulty)
+            self.state = State.BRIEFING
         elif self.state == State.WON:
             self.campaign.advance()
             self.state = State.PLAY
@@ -77,4 +81,4 @@ class Game:
                 if not self.handle_event(event):
                     return
             self.tick(dt)
-            self.renderer.draw(self.campaign, self.state)
+            self.renderer.draw(self.campaign, self.state, self.selected_difficulty)

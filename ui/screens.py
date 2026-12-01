@@ -16,7 +16,7 @@ TITLES = {
 TITLE_Y = {State.MENU: 225, State.DIFFICULTY: 190, State.BRIEFING: 120}
 
 
-def draw_screen(ui, session, state, next_level):
+def draw_screen(ui, session, state, next_level, selected_difficulty):
     overlay = pg.Surface((W, H), pg.SRCALPHA)
     overlay.fill((4, 8, 18, 225))
     ui.screen.blit(overlay, (0, 0))
@@ -31,8 +31,9 @@ def draw_screen(ui, session, state, next_level):
         for i, (key, difficulty) in enumerate(DIFFICULTIES.items(), 1):
             default = key == DEFAULT_DIFFICULTY
             label = f'{i} - {difficulty.name}' + (' [padrao]' if default else '')
-            ui.text(label, W//2, 265+i*42, CYAN if default else WHITE, ui.font, True)
-        ui.text('ENTER - Samurai', W//2, 430, CYAN, ui.small, True)
+            color = CYAN if key == selected_difficulty else WHITE
+            ui.text(label, W//2, 265+i*42, color, ui.font, True)
+        ui.text('ENTER - confirmar', W//2, 430, CYAN, ui.small, True)
         ui.text('ESC - voltar', W//2, 465, WHITE, ui.small, True)
         return
     if state == State.BRIEFING:
@@ -50,11 +51,13 @@ def draw_screen(ui, session, state, next_level):
         total = len(session.level.enemies)
         lines = [f'Tempo: {session.elapsed:.1f}s | Alvos eliminados: {total-len(session.combat.enemies)}/{total}']
         if state == State.WON and next_level is not None:
-            lines.extend([
-                f'Proxima fase: {next_level.name}',
-                next_level.hint,
-                'ENTER - avancar  |  R - repetir fase',
-            ])
+            ui.text(lines[0], W//2, 230, WHITE, ui.font, True)
+            ui.text(f'Proxima fase: {next_level.name}', W//2, 268, WHITE, ui.font, True)
+            ui.text(next_level.hint, W//2, 306, WHITE, ui.font, True)
+            draw_enemy_previews(ui, next_level, session.difficulty)
+            ui.text('ENTER - avancar  |  R - repetir fase', W//2, 485, WHITE, ui.font, True)
+            ui.text('M - menu  |  Q - sair', W//2, 523, WHITE, ui.font, True)
+            return
         elif state == State.WON:
             lines.extend(['Campanha concluida', 'ENTER ou R - repetir fase'])
         else:
@@ -62,3 +65,16 @@ def draw_screen(ui, session, state, next_level):
         lines.append('M - menu  |  Q - sair')
     for i, line in enumerate(lines):
         ui.text(line, W//2, 230+i*38, WHITE, ui.font, True)
+
+
+def draw_enemy_previews(ui, level, difficulty):
+    kinds = tuple(dict.fromkeys(kind for kind, *_ in level.enemies))
+    spacing = 140
+    for index, kind in enumerate(kinds):
+        x = (W - (len(kinds)-1)*spacing)//2 + index*spacing
+        icon = pg.Surface((64, 64), pg.SRCALPHA)
+        enemy = kind(32, 32, 1, difficulty)
+        enemy.draw(icon, pg.Vector2(0, 32), ())
+        preview = pg.transform.smoothscale(icon, (96, 96))
+        ui.screen.blit(preview, preview.get_rect(center=(x, 380)))
+        ui.text(kind.__name__, x, 430, enemy.color, ui.small, True)

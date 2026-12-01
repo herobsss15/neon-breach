@@ -15,11 +15,13 @@ python main.py
 No Windows, use `py -3.12 -m venv .venv` e execute os comandos de instalação e inicialização com `.venv\Scripts\python.exe` no lugar de `python`.
 
 ## Controles
-Pressione Enter na tela inicial e escolha **1 — Edgerunner (Fácil)**, **2 — Samurai (Médio)** ou **3 — Ghostrunner (Difícil)**. Enter na seleção escolhe Samurai, o modo padrão. Os comandos aparecem após a escolha. Pressione Enter para entrar na arena ou Esc para voltar uma tela. Edgerunner mantém o balanceamento da v0.1. Reiniciar a partida mantém a dificuldade selecionada.
+Pressione Enter na tela inicial e use **1 — Edgerunner (Fácil)**, **2 — Samurai (Médio)** ou **3 — Ghostrunner (Difícil)** para destacar uma opção. Samurai começa selecionado. Pressione Enter para confirmar e ver os comandos. No briefing, pressione Enter para entrar na arena ou Esc para voltar à seleção. Edgerunner mantém o balanceamento da v0.1. Reiniciar a partida mantém a dificuldade selecionada.
 
 WASD: movimento; mouse: mira; clique esquerdo: katana e aparar projéteis; Shift: dash; Espaço: foco; Esc: pausa. Enter avança após a vitória ou tenta novamente após a derrota. R repete a fase e a dificuldade permanece a mesma durante a campanha.
 
 ## Campanha
+
+A tela de vitória mostra os nomes e a aparência dos inimigos da próxima arena.
 
 1. **Corporate Breach** reúne seis Enforcers na arena original.
 2. **Security Lockdown** introduz os Ronins corpo a corpo e o tiro telegrafado do Sentinel.

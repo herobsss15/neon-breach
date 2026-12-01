@@ -1,5 +1,6 @@
 import pygame as pg
 
+from game.difficulty import DEFAULT_DIFFICULTY
 from game.settings import ARENA, CYAN, H, PINK, W, WHITE
 from game.states import State
 from systems.collision import unit
@@ -18,12 +19,12 @@ class Renderer:
         img = (font or self.font).render(value, True, color)
         self.screen.blit(img, img.get_rect(center=(x, y)) if center else (x, y))
 
-    def draw(self, campaign, state):
+    def draw(self, campaign, state, selected_difficulty=DEFAULT_DIFFICULTY):
         session = campaign.session
         self.draw_arena(session, state)
         draw_hud(self, session, campaign.level_index)
         if state != State.PLAY:
-            draw_screen(self, session, state, campaign.next_level)
+            draw_screen(self, session, state, campaign.next_level, selected_difficulty)
         pg.display.flip()
 
     def draw_arena(self, session, state):
