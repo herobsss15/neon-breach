@@ -5,7 +5,7 @@ from game.settings import CYAN, H, PINK, W, WHITE
 from game.states import State
 from systems.combat import HitSource
 from ui.arena import tint
-from ui.lore import draw_lore
+from ui.lore import EPILOGUE, draw_lore, draw_story_page
 from ui.transmissions import AFTER_LEVEL, OPENING, draw_transmission
 
 
@@ -40,6 +40,16 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         return
     if state == State.INTERLUDE:
         draw_lore(ui, next_level, prologue=False)
+        return
+    if state == State.EPILOGUE:
+        draw_story_page(ui, *EPILOGUE, action='continuar')
+        return
+    if state == State.DEMO_END:
+        ui.text('NEON//BREACH', W//2, 180, CYAN, ui.logo, True)
+        ui.text('FIM DA DEMO', W//2, 288, WHITE, ui.big, True)
+        ui.text('Obrigado por jogar.', W//2, 355, WHITE, ui.font, True)
+        ui.text('ENTER - voltar ao menu  |  Q - sair', W//2, 470, CYAN, ui.small, True)
+        ui.text('ESC - reler epílogo', W//2, 506, WHITE, ui.small, True)
         return
     color = PINK if state == State.LOST else CYAN
     title_y = TITLE_Y.get(state, 140)
@@ -120,7 +130,7 @@ def draw_victory(ui, session, next_level, score_line):
         if message:
             draw_transmission(ui, pg.Rect(208, 218, 544, 209), message)
         ui.text('Campanha concluída', W//2, 462, CYAN, ui.font, True)
-        ui.text('ENTER ou R - repetir fase', W//2, 510, WHITE, ui.font, True)
+        ui.text('ENTER - ler epílogo  |  R - repetir fase', W//2, 510, WHITE, ui.font, True)
     else:
         if message:
             draw_transmission(ui, pg.Rect(164, 213, 632, 123), message)

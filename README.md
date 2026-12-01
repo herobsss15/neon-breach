@@ -30,6 +30,8 @@ As páginas de história introduzem cada fase. O briefing e as telas de vitória
 3. **Containment Grid** introduz o escudo frontal do Bulwark.
 4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash. Depois de eliminar os inimigos, aproxime-se do terminal e pressione E para desligar o núcleo e liberar a saída.
 
+Na vitória da última fase, Enter abre o epílogo depois da transmissão final. Enter novamente mostra a tela de fim da demo.
+
 O visual de cada setor acompanha sua função. Corporate Breach é o saguão azul da corporação, Security Lockdown é o posto de vigilância âmbar, Containment Grid é o laboratório verde e Executive Override é o andar executivo violeta. A arte das arenas e as animações de menu são desenhadas pelo Pygame.
 
 ## Build Windows

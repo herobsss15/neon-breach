@@ -47,6 +47,17 @@ CHAPTERS = {
     ),
 }
 
+EPILOGUE = (
+    'Do lado de fora',
+    (
+        'Você atravessa a última porta. Seu corpo ainda espera o próximo comando. '
+        'Por um instante, o silêncio parece uma falha. Você espera mais um pouco. Nada.',
+        'O arquivo dizia que você era humano. Não dizia seu nome, nem quem esperava por você. '
+        'Talvez nunca descubra quem era antes de ser N-01.',
+        'Do lado de fora, duas ruas levam para longe da instalação. Você escolhe uma e começa a andar.',
+    ),
+)
+
 
 def wrap_paragraph(text, font, width):
     line = ''
@@ -63,6 +74,11 @@ def wrap_paragraph(text, font, width):
 
 def draw_lore(ui, level, *, prologue):
     title, paragraphs = CHAPTERS.get(level.name, (level.name, ()))
+    action = 'ver controles' if prologue else 'entrar na arena'
+    draw_story_page(ui, title, paragraphs, action)
+
+
+def draw_story_page(ui, title, paragraphs, action):
     ui.text(title.upper(), W//2, 139, CYAN, ui.big, True)
     panel = pg.Rect(101, 187, 758, 305)
     pg.draw.rect(ui.screen, (10, 21, 32), panel, border_radius=4)
@@ -73,5 +89,4 @@ def draw_lore(ui, level, *, prologue):
             ui.text(line, panel.x+32, y, WHITE, ui.font)
             y += ui.font.get_linesize()
         y += 10
-    action = 'ver controles' if prologue else 'entrar na arena'
     ui.text(f'ENTER - {action}  |  ESC - voltar', W//2, 518, WHITE, ui.font, True)

@@ -153,7 +153,11 @@ class GameRegressionTests(unittest.TestCase):
                 self.game.renderer.draw(self.game.campaign, self.game.state)
                 if index == len(compositions) - 1:
                     self.assertIsNone(self.game.campaign.next_level)
-                    self.press(pg.K_m)
+                    self.press(pg.K_RETURN)
+                    self.assertEqual(self.game.state, State.EPILOGUE)
+                    self.press(pg.K_RETURN)
+                    self.assertEqual(self.game.state, State.DEMO_END)
+                    self.press(pg.K_RETURN)
                     self.assertEqual(self.game.state, State.MENU)
                     self.assertIs(self.session.level, LEVELS[0])
                 else:
@@ -225,7 +229,7 @@ class GameRegressionTests(unittest.TestCase):
         self.game.campaign.advance()
         previous = self.session
         self.game.state = State.WON
-        self.press(pg.K_RETURN)
+        self.press(pg.K_r)
         self.assertIsNot(self.session, previous)
         self.assertIs(self.session.level, LEVELS[-1])
 
@@ -291,6 +295,17 @@ class GameRegressionTests(unittest.TestCase):
                 chapter = ('REBELLION', 'REVELATION', 'LIBERATION')[index]
                 self.assertIn(chapter, [call.args[0] for call in draw_text.call_args_list])
                 self.press(pg.K_RETURN)
+        self.assertEqual(self.game.state, State.EPILOGUE)
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        self.assertIn('DO LADO DE FORA', [call.args[0] for call in draw_text.call_args_list])
+        self.press(pg.K_RETURN)
+        self.assertEqual(self.game.state, State.DEMO_END)
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        self.assertIn('FIM DA DEMO', [call.args[0] for call in draw_text.call_args_list])
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.state, State.EPILOGUE)
 
     def test_projectile_death_shows_cover_and_parry_tips(self):
         self.start()

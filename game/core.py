@@ -31,7 +31,7 @@ class Game:
         elif key == pg.K_r and self.state in RETRY_STATES:
             self.campaign.retry()
             self.state = State.PLAY
-        elif key == pg.K_m and self.state in RETRY_STATES:
+        elif key == pg.K_m and self.state in (*RETRY_STATES, State.DEMO_END):
             self.campaign.rewind()
             self.state = State.MENU
         elif key == pg.K_e and self.state == State.PLAY:
@@ -52,8 +52,12 @@ class Game:
             if self.campaign.next_level is not None:
                 self.state = State.INTERLUDE
             else:
-                self.campaign.retry()
-                self.state = State.PLAY
+                self.state = State.EPILOGUE
+        elif self.state == State.EPILOGUE:
+            self.state = State.DEMO_END
+        elif self.state == State.DEMO_END:
+            self.campaign.rewind()
+            self.state = State.MENU
         elif self.state == State.INTERLUDE:
             self.campaign.advance()
             self.state = State.PLAY
