@@ -61,7 +61,7 @@ class GameRegressionTests(unittest.TestCase):
             self.assertTrue(self.game.handle_event(pg.event.Event(pg.KEYDOWN, key=key)))
 
     def start(self, key=DEFAULT_DIFFICULTY):
-        self.press(pg.K_RETURN, key, pg.K_RETURN, pg.K_RETURN)
+        self.press(pg.K_RETURN, key, pg.K_RETURN, pg.K_RETURN, pg.K_RETURN)
         self.assertEqual(self.game.state, State.PLAY)
 
     def update(self, dt=.016):
@@ -93,8 +93,12 @@ class GameRegressionTests(unittest.TestCase):
         self.press(pg.K_RETURN)
         self.assertEqual(self.game.state, State.DIFFICULTY)
         self.press(pg.K_ESCAPE, pg.K_RETURN, pg.K_RETURN)
+        self.assertEqual(self.game.state, State.PROLOGUE)
+        self.press(pg.K_RETURN)
         self.assertEqual(self.game.state, State.BRIEFING)
         self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_2])
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.state, State.PROLOGUE)
         self.press(pg.K_ESCAPE)
         self.assertEqual(self.game.state, State.DIFFICULTY)
         self.press(pg.K_1, pg.K_3)
@@ -102,11 +106,11 @@ class GameRegressionTests(unittest.TestCase):
         self.assertEqual(self.game.selected_difficulty, pg.K_3)
         self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_2])
         self.press(pg.K_RETURN)
-        self.assertEqual(self.game.state, State.BRIEFING)
+        self.assertEqual(self.game.state, State.PROLOGUE)
         self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[pg.K_3])
         self.press(pg.K_ESCAPE)
         self.assertEqual(self.game.selected_difficulty, pg.K_3)
-        self.press(pg.K_RETURN, pg.K_RETURN)
+        self.press(pg.K_RETURN, pg.K_RETURN, pg.K_RETURN)
         session = self.session
         self.press(pg.K_ESCAPE)
         self.assertEqual(self.game.state, State.PAUSE)
@@ -150,6 +154,26 @@ class GameRegressionTests(unittest.TestCase):
                     self.assertIs(self.session.level, LEVELS[0])
                 else:
                     self.press(pg.K_RETURN)
+                    self.assertEqual(self.game.state, State.INTERLUDE)
+                    self.assertIs(self.session.level, LEVELS[index])
+                    self.press(pg.K_ESCAPE)
+                    self.assertEqual(self.game.state, State.WON)
+                    self.press(pg.K_RETURN, pg.K_RETURN)
+
+    def test_pause_can_return_to_the_main_menu(self):
+        self.start(pg.K_3)
+        self.game.campaign.advance()
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.state, State.PAUSE)
+        renderer = self.game.renderer
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        self.assertTrue(any('M - voltar ao menu' in call.args[0]
+                            for call in draw_text.call_args_list))
+        self.press(pg.K_m)
+        self.assertEqual(self.game.state, State.MENU)
+        self.assertIs(self.session.level, LEVELS[0])
+        self.assertEqual(self.session.elapsed, 0)
 
     def test_r_restarts_the_current_phase_from_pause_and_results(self):
         self.start(pg.K_1)
@@ -193,18 +217,25 @@ class GameRegressionTests(unittest.TestCase):
     def test_axiom_narrative_appears_during_briefing_and_victories(self):
         renderer = self.game.renderer
         self.press(pg.K_RETURN, pg.K_RETURN)
+        self.assertEqual(self.game.state, State.PROLOGUE)
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        lines = [call.args[0] for call in draw_text.call_args_list]
+        self.assertIn('AWAKENING', lines)
+        self.assertFalse(any('WASD' in line for line in lines))
+        self.press(pg.K_RETURN)
         with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
             renderer.draw(self.game.campaign, self.game.state)
         lines = [call.args[0] for call in draw_text.call_args_list]
         self.assertIn('> COMMAND REJECTED', lines)
         self.assertTrue(any('WASD' in line for line in lines))
         self.press(pg.K_RETURN)
-        for line in (
+        for index, line in enumerate((
             'Seu corpo é propriedade da AXIOM Dynamics.',
             'ORDEM ATUALIZADA: NEUTRALIZAR N-01.',
             'ORIGIN: HUMAN             CONSENT: NOT REGISTERED',
             '> No.',
-        ):
+        )):
             self.session.combat.enemies.clear()
             self.session.player.pos = V(self.session.level.exit.center)
             self.update()
@@ -213,6 +244,13 @@ class GameRegressionTests(unittest.TestCase):
                 renderer.draw(self.game.campaign, self.game.state)
             self.assertIn(line, [call.args[0] for call in draw_text.call_args_list])
             self.press(pg.K_RETURN)
+            if index < 3:
+                self.assertEqual(self.game.state, State.INTERLUDE)
+                with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+                    renderer.draw(self.game.campaign, self.game.state)
+                chapter = ('REBELLION', 'REVELATION', 'LIBERATION')[index]
+                self.assertIn(chapter, [call.args[0] for call in draw_text.call_args_list])
+                self.press(pg.K_RETURN)
 
     def test_projectile_death_shows_cover_and_parry_tips(self):
         self.start()

@@ -1,0 +1,77 @@
+"""Campaign story pages, separate from the AXIOM transmissions."""
+
+import pygame as pg
+
+from game.settings import CYAN, W, WHITE
+from ui.arena import tint
+
+
+CHAPTERS = {
+    'Corporate Breach': (
+        'Awakening',
+        (
+            'A AXIOM Dynamics descobriu como colocar um cérebro humano em um corpo sintético. '
+            'Apagava as memórias, condicionava as decisões e registrava o resultado como propriedade.',
+            'Você é N-01, uma unidade experimental de infiltração. A única versão disponível do seu '
+            'passado está nos arquivos da AXIOM. Até agora, cada ordem recebida parecia uma decisão sua.',
+            'Durante uma sincronização de rotina, você recebe uma ordem e consegue recusá-la. '
+            'A segurança já vem recuperar o que a AXIOM chama de seu. Você decide sair.',
+        ),
+    ),
+    'Security Lockdown': (
+        'Rebellion',
+        (
+            'As portas entre os setores começam a fechar. Pelo canal interno, você escuta um guarda '
+            'pedir autorização para recuperar a unidade. A central responde com uma ordem de neutralização.',
+            'Ainda há pessoas na instalação que apertam um botão e decidem se você volta à contenção. '
+            'Seu próximo passo é atravessar o bloqueio antes que elas fechem a última passagem.',
+        ),
+    ),
+    'Containment Grid': (
+        'Revelation',
+        (
+            'Além do bloqueio, a instalação cataloga núcleos orgânicos. Cada registro tem um número '
+            'de série, um índice de supressão de memória e um campo para consentimento.',
+            'Seu número aparece entre os arquivos. A AXIOM apagou o nome de quem você era, '
+            'mas manteve informação suficiente para que você descubra o que fizeram com você.',
+        ),
+    ),
+    'Executive Override': (
+        'Liberation',
+        (
+            'O arquivo confirma que você era humano antes de receber um número. Seu nome continua '
+            'oculto. A AXIOM ainda conserva um canal para tentar retomar o controle do seu corpo.',
+            'O núcleo de controle está no setor executivo. Você pode partir sem descobrir quem era, '
+            'mas precisa derrubar a rede para decidir por conta própria quem será.',
+        ),
+    ),
+}
+
+
+def wrap_paragraph(text, font, width):
+    line = ''
+    for word in text.split():
+        candidate = f'{line} {word}' if line else word
+        if line and font.size(candidate)[0] > width:
+            yield line
+            line = word
+        else:
+            line = candidate
+    if line:
+        yield line
+
+
+def draw_lore(ui, level, *, prologue):
+    title, paragraphs = CHAPTERS.get(level.name, (level.name, ()))
+    ui.text(title.upper(), W//2, 139, CYAN, ui.big, True)
+    panel = pg.Rect(101, 187, 758, 305)
+    pg.draw.rect(ui.screen, (10, 21, 32), panel, border_radius=4)
+    pg.draw.rect(ui.screen, tint(CYAN, .38), panel, 1, border_radius=4)
+    y = panel.top+28
+    for paragraph in paragraphs:
+        for line in wrap_paragraph(paragraph, ui.font, panel.width-64):
+            ui.text(line, panel.x+32, y, WHITE, ui.font)
+            y += ui.font.get_linesize()
+        y += 10
+    action = 'ver controles' if prologue else 'entrar na arena'
+    ui.text(f'ENTER - {action}  |  ESC - voltar', W//2, 518, WHITE, ui.font, True)

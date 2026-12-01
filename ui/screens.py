@@ -5,6 +5,7 @@ from game.settings import CYAN, H, PINK, W, WHITE
 from game.states import State
 from systems.combat import HitSource
 from ui.arena import tint
+from ui.lore import draw_lore
 from ui.transmissions import AFTER_LEVEL, OPENING, draw_transmission
 
 
@@ -34,6 +35,12 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
     overlay.fill((4, 8, 18, 218))
     ui.screen.blit(overlay, (0, 0))
     ui.motion.draw(ui.screen, state)
+    if state == State.PROLOGUE:
+        draw_lore(ui, session.level, prologue=True)
+        return
+    if state == State.INTERLUDE:
+        draw_lore(ui, next_level, prologue=False)
+        return
     color = PINK if state == State.LOST else CYAN
     title_y = TITLE_Y.get(state, 140)
     if state == State.MENU:
@@ -80,7 +87,8 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         ui.text('ENTER - entrar na arena  |  ESC - voltar', W//2, 482, WHITE, ui.font, True)
         return
     elif state == State.PAUSE:
-        lines = ['ESC ou ENTER - continuar', 'R - reiniciar fase  |  Q - sair']
+        lines = ['ESC ou ENTER - continuar', 'R - reiniciar fase',
+                 'M - voltar ao menu  |  Q - sair']
     else:
         total = len(session.level.enemies)
         lines = [f'Tempo: {session.elapsed:.1f}s | Alvos eliminados: {total-len(session.combat.enemies)}/{total}']

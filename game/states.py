@@ -4,7 +4,9 @@ from enum import StrEnum
 class State(StrEnum):
     MENU = 'menu'
     DIFFICULTY = 'difficulty'
+    PROLOGUE = 'prologue'
     BRIEFING = 'briefing'
+    INTERLUDE = 'interlude'
     PLAY = 'play'
     PAUSE = 'pause'
     LOST = 'lost'
@@ -14,7 +16,9 @@ class State(StrEnum):
 BACK = {
     State.PLAY: State.PAUSE,
     State.PAUSE: State.PLAY,
-    State.BRIEFING: State.DIFFICULTY,
+    State.PROLOGUE: State.DIFFICULTY,
+    State.BRIEFING: State.PROLOGUE,
+    State.INTERLUDE: State.WON,
     State.DIFFICULTY: State.MENU,
 }
 RESULTS = (State.LOST, State.WON)

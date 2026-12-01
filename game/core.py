@@ -3,7 +3,7 @@ import pygame as pg
 from game.campaign import Campaign
 from game.difficulty import DEFAULT_DIFFICULTY, DIFFICULTIES
 from game.settings import FPS, H, MAX_FRAME_TIME, W
-from game.states import BACK, RESULTS, RETRY_STATES, State
+from game.states import BACK, RETRY_STATES, State
 from systems.audio import Audio
 from ui.renderer import Renderer
 
@@ -31,7 +31,7 @@ class Game:
         elif key == pg.K_r and self.state in RETRY_STATES:
             self.campaign.retry()
             self.state = State.PLAY
-        elif key == pg.K_m and self.state in RESULTS:
+        elif key == pg.K_m and self.state in RETRY_STATES:
             self.campaign.rewind()
             self.state = State.MENU
         elif key in (pg.K_LSHIFT, pg.K_RSHIFT) and self.state == State.PLAY:
@@ -43,8 +43,16 @@ class Game:
             self.state = State.DIFFICULTY
         elif self.state == State.DIFFICULTY:
             self.campaign.choose_difficulty(self.selected_difficulty)
+            self.state = State.PROLOGUE
+        elif self.state == State.PROLOGUE:
             self.state = State.BRIEFING
         elif self.state == State.WON:
+            if self.campaign.next_level is not None:
+                self.state = State.INTERLUDE
+            else:
+                self.campaign.retry()
+                self.state = State.PLAY
+        elif self.state == State.INTERLUDE:
             self.campaign.advance()
             self.state = State.PLAY
         elif self.state in (State.BRIEFING, State.LOST):
