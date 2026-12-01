@@ -81,4 +81,4 @@ class Game:
                 if not self.handle_event(event):
                     return
             self.tick(dt)
-            self.renderer.draw(self.campaign, self.state, self.selected_difficulty)
+            self.renderer.draw(self.campaign, self.state, self.selected_difficulty, dt)

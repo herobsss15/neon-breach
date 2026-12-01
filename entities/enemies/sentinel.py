@@ -2,7 +2,7 @@ import pygame as pg
 from pygame import Vector2 as V
 
 from entities.enemies.enforcer import Enforcer
-from game.settings import ARENA, SENTINEL_BULLET_SPEED, SENTINEL_INTERVAL, SENTINEL_WINDUP, VIOLET
+from game.settings import ARENA, SENTINEL_BULLET_SPEED, SENTINEL_INTERVAL, SENTINEL_WINDUP, VIOLET, WHITE
 from systems.collision import clear_path, trace, unit
 
 
@@ -37,4 +37,11 @@ class Sentinel(Enforcer):
             pg.draw.line(surface,self.color,self.pos,target,1)
         side = self.aim.rotate(90)
         points = (self.pos+self.aim*18, self.pos+side*12, self.pos-self.aim*18, self.pos-side*12)
+        pg.draw.polygon(surface, (37,24,55), points)
         pg.draw.polygon(surface,self.color,points,2)
+        scope = self.pos+self.aim*6
+        pg.draw.circle(surface, self.color, scope, 4, 1)
+        pg.draw.circle(surface, WHITE, scope, 2)
+        for direction in (-1, 1):
+            rail = self.pos+side*direction*7
+            pg.draw.line(surface, self.color, rail-self.aim*6, rail+self.aim*4, 1)

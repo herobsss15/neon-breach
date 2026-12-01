@@ -18,3 +18,6 @@ class Hunter(Ronin):
     def draw(self, surface, player_pos, walls):
         super().draw(surface, player_pos, walls)
         pg.draw.circle(surface,self.color,self.pos,20,1)
+        for direction in (-1, 1):
+            thruster = self.pos+self.aim.rotate(90)*direction*10
+            pg.draw.line(surface, self.color, thruster-self.aim*16, thruster-self.aim*8, 3)

@@ -31,5 +31,7 @@ class Bulwark(Enforcer):
 
     def draw(self, surface, player_pos, walls):
         super().draw(surface, player_pos, walls)
+        inner = [self.pos+self.facing.rotate(angle)*16 for angle in range(-self.guard_angle,self.guard_angle+1,10)]
         arc = [self.pos+self.facing.rotate(angle)*20 for angle in range(-self.guard_angle,self.guard_angle+1,10)]
+        pg.draw.lines(surface, (44,108,126), False, inner, 2)
         pg.draw.lines(surface,self.color,False,arc,4)

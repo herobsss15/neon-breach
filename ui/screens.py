@@ -4,6 +4,7 @@ from game.difficulty import DEFAULT_DIFFICULTY, DIFFICULTIES
 from game.settings import CYAN, H, PINK, W, WHITE
 from game.states import State
 from systems.combat import HitSource
+from ui.arena import tint
 
 
 TITLES = {
@@ -29,12 +30,22 @@ DEATH_TIPS = {
 
 def draw_screen(ui, session, state, next_level, selected_difficulty):
     overlay = pg.Surface((W, H), pg.SRCALPHA)
-    overlay.fill((4, 8, 18, 225))
+    overlay.fill((4, 8, 18, 218))
     ui.screen.blit(overlay, (0, 0))
+    ui.motion.draw(ui.screen, state)
     color = PINK if state == State.LOST else CYAN
-    ui.text(TITLES[state], W//2, TITLE_Y.get(state, 140), color, ui.big, True)
+    title_y = TITLE_Y.get(state, 140)
+    if state == State.MENU:
+        ui.text(TITLES[state], W//2+3, title_y+5, tint(CYAN, .29), ui.logo, True)
+        ui.text(TITLES[state], W//2, title_y, WHITE, ui.logo, True)
+    else:
+        ui.text(TITLES[state], W//2, title_y, color, ui.big, True)
     if state == State.MENU:
         ui.text('One blade. One life. No second chances.', W//2, 290, WHITE, ui.small, True)
+        button = pg.Rect(0, 0, 212, 38)
+        button.center = (W//2, 375)
+        pg.draw.rect(ui.screen, (12,34,43), button, border_radius=3)
+        pg.draw.rect(ui.screen, tint(CYAN, .58), button, 1, border_radius=3)
         ui.text('ENTER - iniciar', W//2, 375, CYAN, ui.font, True)
         ui.text('Q - sair', W//2, 415, WHITE, ui.small, True)
         return
@@ -43,6 +54,11 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
             default = key == DEFAULT_DIFFICULTY
             label = f'{i} - {difficulty.name}' + (' [padrao]' if default else '')
             color = CYAN if key == selected_difficulty else WHITE
+            if key == selected_difficulty:
+                row = pg.Rect(0, 0, 340, 33)
+                row.center = (W//2, 265+i*42)
+                pg.draw.rect(ui.screen, (13,34,46), row, border_radius=3)
+                pg.draw.line(ui.screen, CYAN, row.topleft, row.bottomleft, 2)
             ui.text(label, W//2, 265+i*42, color, ui.font, True)
         ui.text('ENTER - confirmar', W//2, 430, CYAN, ui.small, True)
         ui.text('ESC - voltar', W//2, 465, WHITE, ui.small, True)

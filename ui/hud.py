@@ -1,14 +1,18 @@
 import pygame as pg
 
 from game.settings import CYAN, PINK, W, WHITE
+from ui.arena import tint
 
 
 def draw_hud(ui, session, level_index):
     screen = ui.screen
     player = session.player
     remaining = len(session.combat.enemies)
-    pg.draw.rect(screen, (15, 22, 37), (0, 0, W, 75))
-    ui.text(f'{level_index+1:02} / {session.level.name.upper()}', 24, 13, CYAN, ui.small)
+    accent = ui.arena.sector(session.level).accent
+    pg.draw.rect(screen, (12, 18, 30), (0, 0, W, 75))
+    pg.draw.line(screen, tint(accent, .65), (24, 74), (W-24, 74), 1)
+    pg.draw.rect(screen, accent, (24, 74, 94, 2))
+    ui.text(f'{level_index+1:02} / {session.level.name.upper()}', 24, 13, accent, ui.small)
     ui.text(f'ALVOS: {remaining}   TEMPO: {session.elapsed:05.1f}s', 350, 13)
     ui.text('DASH', 24, 47, WHITE, ui.small)
     ui.text('FOCO', 310, 47, WHITE, ui.small)

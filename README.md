@@ -28,6 +28,8 @@ A tela de vitória mostra os nomes e a aparência dos inimigos da próxima arena
 3. **Containment Grid** introduz o escudo frontal do Bulwark.
 4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash.
 
+O visual de cada setor acompanha sua função. Corporate Breach é o saguão azul da corporação, Security Lockdown é o posto de vigilância âmbar, Containment Grid é o laboratório verde e Executive Override é o andar executivo violeta. A arte das arenas e as animações de menu são desenhadas pelo Pygame.
+
 ## Build Windows
 
 A workflow **Build Windows** usa um runner Windows com Python 3.12. Execute-a pela aba **Actions** ou deixe que rode após um push para `main`. Baixe o artefato **NeonBreach-Windows**, extraia o ZIP e abra `NeonBreach.exe`. O ZIP para entrega deve incluir o executável e a pasta `assets` ao lado.

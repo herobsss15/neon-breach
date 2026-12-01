@@ -59,7 +59,12 @@ class Ronin(Enemy):
     def draw(self, surface, player_pos, walls):
         side = self.aim.rotate(90)
         points = (self.pos+self.aim*17, self.pos-self.aim*10+side*12, self.pos-self.aim*10-side*12)
+        pg.draw.polygon(surface, (30,28,39), points)
         pg.draw.polygon(surface,self.color,points,2)
+        visor = self.pos+self.aim*5
+        pg.draw.line(surface, WHITE, visor-side*4, visor+side*4, 2)
+        blade = self.pos-side*13
+        pg.draw.line(surface, self.color, blade-self.aim*8, blade+self.aim*13, 2)
         if self.windup or self.rush:
             end = trace(self.pos, self.aim, self.strike_range, walls)
             pg.draw.line(surface,AMBER if self.windup else WHITE,self.pos,end,2)

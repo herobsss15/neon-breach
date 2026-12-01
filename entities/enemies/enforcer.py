@@ -1,10 +1,11 @@
 import pygame as pg
+from pygame import Vector2 as V
 
 from entities.bullet import Bullet
 from entities.enemies.base import Enemy
 from game.settings import (
     AMBER, ENEMY_MUZZLE_OFFSET, ENEMY_RADIUS, ENFORCER_BULLET_SPEED,
-    ENFORCER_INTERVAL, ENFORCER_SPEED, ENFORCER_STOP_DISTANCE, PINK,
+    ENFORCER_INTERVAL, ENFORCER_SPEED, ENFORCER_STOP_DISTANCE, PINK, WHITE,
 )
 from systems.collision import clear_path, move, unit
 
@@ -34,9 +35,18 @@ class Enforcer(Enemy):
         bullets.append(Bullet(origin, aim*self.bullet_speed))
 
     def draw(self, surface, player_pos, walls):
-        aim = unit(player_pos-self.pos)
-        pg.draw.circle(surface,(70,22,42),self.pos,18)
-        pg.draw.circle(surface,self.color,self.pos,14,2)
-        pg.draw.line(surface,self.color,self.pos,self.pos+aim*23,5)
+        pos = self.pos
+        aim = unit(player_pos-pos) or V(-1, 0)
+        side = aim.rotate(90)
+        shoulders = (
+            pos+aim*11+side*11, pos-aim*8+side*15, pos-aim*14+side*9,
+            pos-aim*14-side*9, pos-aim*8-side*15, pos+aim*11-side*11,
+        )
+        pg.draw.polygon(surface, (47,22,42), shoulders)
+        pg.draw.polygon(surface, self.color, shoulders, 2)
+        pg.draw.line(surface, (71,47,69), pos-aim*6-side*10, pos-aim*6+side*10, 3)
+        barrel = pos+aim*23
+        pg.draw.line(surface, self.color, pos+aim*6, barrel, 5)
+        pg.draw.line(surface, WHITE, barrel-aim*4, barrel, 2)
         if self.timer < .25:
-            pg.draw.circle(surface,AMBER,self.pos,20,1)
+            pg.draw.circle(surface, AMBER, pos, 20, 1)
