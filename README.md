@@ -1,7 +1,7 @@
 # NEON//BREACH
 Jogo de ação 2D com Pygame. Elimine todos os inimigos e alcance a saída em cada uma das quatro fases. Jogador e inimigos caem com um golpe válido. O dash protege contra ataques, e o escudo do Bulwark bloqueia golpes frontais.
 
-Você é N-01, uma unidade experimental da AXIOM Dynamics. Durante uma sincronização neural, você recusa uma ordem pela primeira vez. A campanha acompanha sua fuga pelos quatro setores da instalação e a descoberta de quem controla seu corpo.
+Você é N-01, uma unidade experimental da Kurogane Tech. Durante uma sincronização neural, você recusa uma ordem pela primeira vez. A campanha acompanha sua fuga pelos quatro setores da instalação e a descoberta de quem controla seu corpo.
 
 ## Execução local
 
@@ -23,12 +23,12 @@ WASD: movimento; mouse: mira; clique esquerdo: katana e aparar projéteis; Shift
 
 ## Campanha
 
-As páginas de história introduzem cada fase. O briefing e as telas de vitória mantêm as transmissões curtas da AXIOM. Entre as fases, a tela de vitória também mostra os nomes e a aparência dos inimigos da próxima arena.
+As páginas de história introduzem cada fase. O briefing e as telas de vitória mantêm as transmissões curtas da Kurogane Tech. Entre as fases, a tela de vitória também mostra os nomes e a aparência dos inimigos da próxima arena.
 
 1. **Corporate Breach** reúne seis Enforcers na arena original.
 2. **Security Lockdown** introduz os Ronins corpo a corpo e o tiro telegrafado do Sentinel.
 3. **Containment Grid** introduz o escudo frontal do Bulwark.
-4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash.
+4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash. Depois de eliminar os inimigos, aproxime-se do terminal e pressione E para desligar o núcleo e liberar a saída.
 
 O visual de cada setor acompanha sua função. Corporate Breach é o saguão azul da corporação, Security Lockdown é o posto de vigilância âmbar, Containment Grid é o laboratório verde e Executive Override é o andar executivo violeta. A arte das arenas e as animações de menu são desenhadas pelo Pygame.
 

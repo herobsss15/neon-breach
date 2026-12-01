@@ -2,6 +2,7 @@ from entities.player import Player
 from game.difficulty import Difficulty
 from game.settings import (
     CYAN, FOCUS_DRAIN, FOCUS_REGEN, FOCUS_THRESHOLD, FOCUS_WORLD_SCALE, KATANA_REACH,
+    TERMINAL_INTERACTION_RADIUS,
 )
 from game.states import State
 from levels.base import Level
@@ -24,10 +25,32 @@ class Session:
         self.elapsed = 0
         self.slow = False
         self.death_cause: HitSource | None = None
+        self.core_disabled = False
 
     @property
     def katana_reach(self) -> float:
         return KATANA_REACH * self.difficulty.katana_range
+
+    @property
+    def terminal_pending(self) -> bool:
+        return self.level.shutdown_terminal is not None and not self.core_disabled
+
+    @property
+    def exit_ready(self) -> bool:
+        return not self.combat.enemies and not self.terminal_pending
+
+    @property
+    def can_disable_core(self) -> bool:
+        terminal = self.level.shutdown_terminal
+        return (
+            terminal is not None and not self.core_disabled and not self.combat.enemies
+            and self.player.pos.distance_squared_to(terminal) <= TERMINAL_INTERACTION_RADIUS**2
+        )
+
+    def disable_core(self) -> None:
+        if self.can_disable_core:
+            self.core_disabled = True
+            self.effects.burst(self.level.shutdown_terminal, CYAN)
 
     def attack(self, mouse):
         self.combat.attack(self.player, self.katana_reach, mouse, self.effects)
@@ -63,6 +86,6 @@ class Session:
             self.audio.play('death')
             self.effects.impact(5)
             return State.LOST
-        if not self.combat.enemies and self.level.exit.collidepoint(player.pos):
+        if self.exit_ready and self.level.exit.collidepoint(player.pos):
             return State.WON
         return None

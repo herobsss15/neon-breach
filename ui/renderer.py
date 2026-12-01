@@ -1,7 +1,7 @@
 import pygame as pg
 
 from game.difficulty import DEFAULT_DIFFICULTY
-from game.settings import CYAN, PINK, WHITE
+from game.settings import AMBER, CYAN, PINK, WHITE
 from game.states import State
 from systems.collision import unit
 from ui.arena import ArenaArt, cast_light
@@ -36,10 +36,12 @@ class Renderer:
     def draw_arena(self, session, state):
         s = self.screen
         s.blit(self.arena.background(session.level), (0, 0))
-        gate_color = CYAN if not session.combat.enemies else (145,65,90)
+        gate_color = CYAN if session.exit_ready else (145,65,90)
         gate = session.level.exit
         self.arena.draw_gate(s, gate, gate_color, self.motion.time)
         self.text('EXIT',gate.centerx,gate.centery,gate_color,self.small,True)
+        if session.level.shutdown_terminal is not None:
+            self.draw_terminal(session)
         for e in session.combat.enemies:
             e.draw(s,session.player.pos,session.level.walls)
         for b in session.combat.bullets:
@@ -51,6 +53,25 @@ class Renderer:
         session.effects.draw_player_trails(s, p, session.katana_reach)
         self.draw_runner(p)
         session.effects.draw_impacts(s, state in (State.PLAY, State.LOST))
+
+    def draw_terminal(self, session):
+        x, y = session.level.shutdown_terminal
+        screen = self.screen
+        color = CYAN if session.core_disabled else AMBER
+        console = pg.Rect(0, 0, 32, 22)
+        console.center = (x, y)
+        cast_light(screen, console.center, 42, color)
+        pg.draw.rect(screen, (15,24,37), console, border_radius=4)
+        pg.draw.rect(screen, color, console, 2, border_radius=4)
+        pg.draw.line(screen, color, (x-7, y-3), (x+7, y-3), 2)
+        pg.draw.line(screen, color, (x-7, y+3), (x+3, y+3), 2)
+        if session.core_disabled:
+            label = 'NÚCLEO DESLIGADO'
+        elif session.can_disable_core:
+            label = 'E - desligar núcleo'
+        else:
+            label = 'TERMINAL DO NÚCLEO'
+        self.text(label, x, y-25, color, self.small, True)
 
     def draw_runner(self, player):
         screen = self.screen

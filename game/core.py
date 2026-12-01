@@ -34,6 +34,8 @@ class Game:
         elif key == pg.K_m and self.state in RETRY_STATES:
             self.campaign.rewind()
             self.state = State.MENU
+        elif key == pg.K_e and self.state == State.PLAY:
+            self.campaign.session.disable_core()
         elif key in (pg.K_LSHIFT, pg.K_RSHIFT) and self.state == State.PLAY:
             self.campaign.session.dash(pg.key.get_pressed())
 

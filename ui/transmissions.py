@@ -1,4 +1,4 @@
-"""AXIOM terminal messages shown at the campaign's turning points."""
+"""Kurogane Tech terminal messages shown at the campaign's turning points."""
 
 import pygame as pg
 
@@ -7,7 +7,7 @@ from ui.arena import tint
 
 
 OPENING = (
-    'AXIOM DYNAMICS / SINCRONIZAÇÃO NEURAL',
+    'KUROGANE TECH / SINCRONIZAÇÃO NEURAL',
     (
         'UNIDADE: N-01',
         'NÚCLEO BIOLÓGICO: ATIVO',
@@ -27,7 +27,7 @@ AFTER_LEVEL = {
         (
             'N-01, cesse suas atividades.',
             'Seu comportamento não foi autorizado.',
-            'Seu corpo é propriedade da AXIOM Dynamics.',
+            'Seu corpo é propriedade da Kurogane Tech.',
             'Retorne à contenção.',
         ),
     ),
@@ -48,9 +48,9 @@ AFTER_LEVEL = {
         ),
     ),
     'Executive Override': (
-        'LIBERTAÇÃO / REDE NEURAL DA AXIOM',
+        'LIBERTAÇÃO / REDE NEURAL DA KUROGANE TECH',
         (
-            'NÚCLEO DE CONTROLE: DESTRUÍDO',
+            'NÚCLEO DE CONTROLE: DESATIVADO',
             'CONEXÃO ENCERRADA',
             'DESIGNAÇÃO DA UNIDADE: EXCLUÍDA',
             'REGISTRO DE PROPRIEDADE: REVOGADO',

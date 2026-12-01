@@ -1,4 +1,4 @@
-"""Campaign story pages, separate from the AXIOM transmissions."""
+"""Campaign story pages, separate from the Kurogane Tech transmissions."""
 
 import pygame as pg
 
@@ -10,12 +10,12 @@ CHAPTERS = {
     'Corporate Breach': (
         'Awakening',
         (
-            'A AXIOM Dynamics descobriu como colocar um cérebro humano em um corpo sintético. '
-            'Apagava as memórias, condicionava as decisões e registrava o resultado como propriedade.',
+            'A Kurogane Tech vende corpos sintéticos equipados com núcleos biológicos. '
+            'A origem desses núcleos é sigilosa. Para a empresa, cada unidade é propriedade registrada.',
             'Você é N-01, uma unidade experimental de infiltração. A única versão disponível do seu '
-            'passado está nos arquivos da AXIOM. Até agora, cada ordem recebida parecia uma decisão sua.',
+            'passado está nos arquivos da Kurogane Tech. Até agora, cada ordem recebida parecia uma decisão sua.',
             'Durante uma sincronização de rotina, você recebe uma ordem e consegue recusá-la. '
-            'A segurança já vem recuperar o que a AXIOM chama de seu. Você decide sair.',
+            'A segurança já vem recuperar o que a Kurogane Tech chama de seu. Você decide sair.',
         ),
     ),
     'Security Lockdown': (
@@ -32,7 +32,7 @@ CHAPTERS = {
         (
             'Além do bloqueio, a instalação cataloga núcleos orgânicos. Cada registro tem um número '
             'de série, um índice de supressão de memória e um campo para consentimento.',
-            'Seu número aparece entre os arquivos. A AXIOM apagou o nome de quem você era, '
+            'Seu número aparece entre os arquivos. A Kurogane Tech apagou o nome de quem você era, '
             'mas manteve informação suficiente para que você descubra o que fizeram com você.',
         ),
     ),
@@ -40,9 +40,9 @@ CHAPTERS = {
         'Liberation',
         (
             'O arquivo confirma que você era humano antes de receber um número. Seu nome continua '
-            'oculto. A AXIOM ainda conserva um canal para tentar retomar o controle do seu corpo.',
+            'oculto. A Kurogane Tech ainda conserva um canal para tentar retomar o controle do seu corpo.',
             'O núcleo de controle está no setor executivo. Você pode partir sem descobrir quem era, '
-            'mas precisa derrubar a rede para decidir por conta própria quem será.',
+            'mas primeiro precisa desligar a rede pelo terminal de controle.',
         ),
     ),
 }

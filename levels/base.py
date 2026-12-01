@@ -13,3 +13,4 @@ class Level:
     exit: Rect
     enemies: tuple[tuple[type[Enemy], int, int, float], ...]
     hint: str
+    shutdown_terminal: tuple[int, int] | None = None

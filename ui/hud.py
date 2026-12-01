@@ -1,6 +1,6 @@
 import pygame as pg
 
-from game.settings import CYAN, PINK, W, WHITE
+from game.settings import AMBER, CYAN, PINK, W, WHITE
 from ui.arena import tint
 
 
@@ -20,5 +20,10 @@ def draw_hud(ui, session, level_index):
         pg.draw.rect(screen, (48, 58, 75), (x, 49, 150, 9))
         width = int(150 * max(0, min(1, ratio)))
         pg.draw.rect(screen, CYAN, (x, 49, width, 9))
-    gate_label, gate_color = ('VIDA: 1', PINK) if remaining else ('SAIDA LIBERADA', CYAN)
+    if session.exit_ready:
+        gate_label, gate_color = 'SAIDA LIBERADA', CYAN
+    elif remaining:
+        gate_label, gate_color = 'VIDA: 1', PINK
+    else:
+        gate_label, gate_color = 'DESLIGUE O NÚCLEO', AMBER
     ui.text(gate_label, 700, 47, gate_color, ui.small)

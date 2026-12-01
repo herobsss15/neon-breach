@@ -17,4 +17,5 @@ EXECUTIVE_OVERRIDE = Level(
      (Sentinel,795,130,2.8), (Bulwark,805,475,2.5),
      (Hunter,495,140,1.5), (Hunter,780,260,2.7)),
     'Hunter trava a direcao antes do dash. Saia da linha da investida.',
+    shutdown_terminal=(726, 137),
 )

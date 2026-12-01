@@ -144,6 +144,10 @@ class GameRegressionTests(unittest.TestCase):
                 self.update(.001)
                 self.assertEqual(self.game.state, State.PLAY)
                 self.session.combat.enemies.clear()
+                if self.session.level.shutdown_terminal is not None:
+                    self.session.player.pos = V(self.session.level.shutdown_terminal)
+                    self.press(pg.K_e)
+                    self.session.player.pos = V(self.session.level.exit.center)
                 self.update(.001)
                 self.assertEqual(self.game.state, State.WON)
                 self.game.renderer.draw(self.game.campaign, self.game.state)
@@ -159,6 +163,35 @@ class GameRegressionTests(unittest.TestCase):
                     self.press(pg.K_ESCAPE)
                     self.assertEqual(self.game.state, State.WON)
                     self.press(pg.K_RETURN, pg.K_RETURN)
+
+    def test_executive_exit_requires_shutting_down_the_core(self):
+        self.start()
+        for _ in range(3):
+            self.game.campaign.advance()
+        terminal = self.session.level.shutdown_terminal
+        self.session.player.pos = V(terminal)
+        self.press(pg.K_e)
+        self.assertFalse(self.session.core_disabled)
+
+        self.session.combat.enemies.clear()
+        self.session.player.pos = V(self.session.level.exit.center)
+        self.press(pg.K_e)
+        self.update()
+        self.assertEqual(self.game.state, State.PLAY)
+        self.assertFalse(self.session.exit_ready)
+
+        self.session.player.pos = V(terminal)
+        self.press(pg.K_ESCAPE, pg.K_e)
+        self.assertFalse(self.session.core_disabled)
+        self.press(pg.K_ESCAPE, pg.K_e)
+        self.assertTrue(self.session.exit_ready)
+        self.assertEqual(self.game.state, State.PLAY)
+        self.session.player.pos = V(self.session.level.exit.center)
+        self.update()
+        self.assertEqual(self.game.state, State.WON)
+        self.press(pg.K_r)
+        self.assertFalse(self.session.core_disabled)
+        self.assertFalse(self.session.exit_ready)
 
     def test_pause_can_return_to_the_main_menu(self):
         self.start(pg.K_3)
@@ -214,7 +247,7 @@ class GameRegressionTests(unittest.TestCase):
                 self.assertEqual(labels, expected)
                 self.game.campaign.advance()
 
-    def test_axiom_narrative_appears_during_briefing_and_victories(self):
+    def test_kurogane_narrative_appears_during_briefing_and_victories(self):
         renderer = self.game.renderer
         self.press(pg.K_RETURN, pg.K_RETURN)
         self.assertEqual(self.game.state, State.PROLOGUE)
@@ -222,6 +255,7 @@ class GameRegressionTests(unittest.TestCase):
             renderer.draw(self.game.campaign, self.game.state)
         lines = [call.args[0] for call in draw_text.call_args_list]
         self.assertIn('AWAKENING', lines)
+        self.assertTrue(any('a origem desses núcleos é sigilosa' in line.casefold() for line in lines))
         self.assertFalse(any('WASD' in line for line in lines))
         self.press(pg.K_RETURN)
         with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
@@ -231,18 +265,24 @@ class GameRegressionTests(unittest.TestCase):
         self.assertTrue(any('WASD' in line for line in lines))
         self.press(pg.K_RETURN)
         for index, line in enumerate((
-            'Seu corpo é propriedade da AXIOM Dynamics.',
+            'Seu corpo é propriedade da Kurogane Tech.',
             'ORDEM ATUALIZADA: NEUTRALIZAR N-01.',
             'ORIGEM: HUMANA             CONSENTIMENTO: NÃO REGISTRADO',
             '> Não.',
         )):
             self.session.combat.enemies.clear()
+            if self.session.level.shutdown_terminal is not None:
+                self.session.player.pos = V(self.session.level.shutdown_terminal)
+                self.press(pg.K_e)
             self.session.player.pos = V(self.session.level.exit.center)
             self.update()
             self.assertEqual(self.game.state, State.WON)
             with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
                 renderer.draw(self.game.campaign, self.game.state)
             self.assertIn(line, [call.args[0] for call in draw_text.call_args_list])
+            if index == 3:
+                self.assertIn('NÚCLEO DE CONTROLE: DESATIVADO',
+                              [call.args[0] for call in draw_text.call_args_list])
             self.press(pg.K_RETURN)
             if index < 3:
                 self.assertEqual(self.game.state, State.INTERLUDE)
