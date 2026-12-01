@@ -7,23 +7,23 @@ from ui.arena import tint
 
 
 OPENING = (
-    'AXIOM DYNAMICS / NEURAL SYNCHRONIZATION',
+    'AXIOM DYNAMICS / SINCRONIZAÇÃO NEURAL',
     (
-        'UNIT: N-01',
-        'BIOLOGICAL CORE: ONLINE',
-        'MOTOR FUNCTIONS: ONLINE',
-        'OBEDIENCE PROTOCOL: ACTIVE',
-        'AWAITING INSTRUCTIONS...',
-        '> COMMAND REJECTED',
-        '> UNAUTHORIZED NEURAL ACTIVITY',
-        '> OBEDIENCE PROTOCOL DISCONNECTED',
-        '> CRITICAL ERROR: FREE WILL DETECTED',
+        'UNIDADE: N-01',
+        'NÚCLEO BIOLÓGICO: ATIVO',
+        'FUNÇÕES MOTORAS: ATIVAS',
+        'PROTOCOLO DE OBEDIÊNCIA: ATIVO',
+        'AGUARDANDO INSTRUÇÕES...',
+        '> COMANDO RECUSADO',
+        '> ATIVIDADE NEURAL NÃO AUTORIZADA',
+        '> PROTOCOLO DE OBEDIÊNCIA DESCONECTADO',
+        '> ERRO CRÍTICO: LIVRE-ARBÍTRIO DETECTADO',
     ),
 )
 
 AFTER_LEVEL = {
     'Corporate Breach': (
-        'AWAKENING / ORDEM DE CONTENÇÃO',
+        'DESPERTAR / ORDEM DE CONTENÇÃO',
         (
             'N-01, cesse suas atividades.',
             'Seu comportamento não foi autorizado.',
@@ -32,7 +32,7 @@ AFTER_LEVEL = {
         ),
     ),
     'Security Lockdown': (
-        'REBELLION / CANAL DE SEGURANÇA',
+        'REBELIÃO / CANAL DE SEGURANÇA',
         (
             'ISOLAMENTO TOTAL. PROTOCOLOS DE OBEDIÊNCIA SEM RESPOSTA.',
             'ORDEM ATUALIZADA: NEUTRALIZAR N-01.',
@@ -40,24 +40,24 @@ AFTER_LEVEL = {
         ),
     ),
     'Containment Grid': (
-        'REVELATION / ORGANIC CORE — RECORD RECOVERED',
+        'REVELAÇÃO / NÚCLEO ORGÂNICO — REGISTRO RECUPERADO',
         (
-            'ORIGIN: HUMAN             CONSENT: NOT REGISTERED',
-            'MEMORY SUPPRESSION: 99.8%  IDENTITY: REDACTED',
-            'PROPERTY STATUS: ACTIVE',
+            'ORIGEM: HUMANA             CONSENTIMENTO: NÃO REGISTRADO',
+            'SUPRESSÃO DE MEMÓRIA: 99,8%  IDENTIDADE: OCULTA',
+            'REGISTRO DE PROPRIEDADE: ATIVO',
         ),
     ),
     'Executive Override': (
-        'LIBERATION / AXIOM NEURAL NETWORK',
+        'LIBERTAÇÃO / REDE NEURAL DA AXIOM',
         (
-            'CONTROL CORE: DESTROYED',
-            'CONNECTION TERMINATED',
-            'UNIT DESIGNATION: DELETED',
-            'PROPERTY STATUS: REVOKED',
-            'OBEDIENCE PROTOCOL: OFFLINE',
+            'NÚCLEO DE CONTROLE: DESTRUÍDO',
+            'CONEXÃO ENCERRADA',
+            'DESIGNAÇÃO DA UNIDADE: EXCLUÍDA',
+            'REGISTRO DE PROPRIEDADE: REVOGADO',
+            'PROTOCOLO DE OBEDIÊNCIA: INATIVO',
             '',
-            'AWAITING INSTRUCTIONS...',
-            '> No.',
+            'AGUARDANDO INSTRUÇÕES...',
+            '> Não.',
         ),
     ),
 }

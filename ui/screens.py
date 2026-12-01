@@ -72,7 +72,7 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         ui.text('ESC - voltar', W//2, 465, WHITE, ui.small, True)
         return
     if state == State.BRIEFING:
-        draw_transmission(ui, pg.Rect(64, 194, 430, 216), OPENING)
+        draw_transmission(ui, pg.Rect(64, 194, 442, 216), OPENING)
         ui.text('N-01 / PROTOCOLO DE FUGA', 522, 205, CYAN, ui.font)
         lines = [
             'Elimine os 6 guardas e alcance a saída.',

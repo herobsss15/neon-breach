@@ -227,14 +227,14 @@ class GameRegressionTests(unittest.TestCase):
         with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
             renderer.draw(self.game.campaign, self.game.state)
         lines = [call.args[0] for call in draw_text.call_args_list]
-        self.assertIn('> COMMAND REJECTED', lines)
+        self.assertIn('> COMANDO RECUSADO', lines)
         self.assertTrue(any('WASD' in line for line in lines))
         self.press(pg.K_RETURN)
         for index, line in enumerate((
             'Seu corpo é propriedade da AXIOM Dynamics.',
             'ORDEM ATUALIZADA: NEUTRALIZAR N-01.',
-            'ORIGIN: HUMAN             CONSENT: NOT REGISTERED',
-            '> No.',
+            'ORIGEM: HUMANA             CONSENTIMENTO: NÃO REGISTRADO',
+            '> Não.',
         )):
             self.session.combat.enemies.clear()
             self.session.player.pos = V(self.session.level.exit.center)
