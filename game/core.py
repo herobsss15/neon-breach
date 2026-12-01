@@ -24,6 +24,8 @@ class Game:
     def handle_key(self, key: int) -> None:
         if key == pg.K_ESCAPE:
             self.state = BACK.get(self.state, self.state)
+        elif key == pg.K_c and self.state == State.MENU:
+            self.state = State.CONTROLS
         elif self.state == State.DIFFICULTY and key in DIFFICULTIES:
             self.selected_difficulty = key
         elif key == pg.K_RETURN:

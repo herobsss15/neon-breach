@@ -86,6 +86,22 @@ class GameRegressionTests(unittest.TestCase):
             ))
         self.assertEqual(trace_digest(frames), V01_CORPORATE_BREACH_TRACE)
 
+    def test_main_menu_controls_are_optional_and_keep_the_briefing(self):
+        original = self.session
+        self.press(pg.K_c)
+        self.assertEqual(self.game.state, State.CONTROLS)
+        self.assertIs(self.session, original)
+        renderer = self.game.renderer
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        lines = [call.args[0] for call in draw_text.call_args_list]
+        self.assertTrue(any(line.startswith('WASD') for line in lines))
+        self.assertTrue(any(line.startswith('E —') for line in lines))
+        self.press(pg.K_ESCAPE)
+        self.assertEqual(self.game.state, State.MENU)
+        self.press(pg.K_RETURN, pg.K_RETURN, pg.K_RETURN)
+        self.assertEqual(self.game.state, State.BRIEFING)
+
     def test_menu_difficulty_briefing_pause_and_exit(self):
         self.assertEqual(self.game.campaign.difficulty, DIFFICULTIES[DEFAULT_DIFFICULTY])
         self.press(pg.K_3)

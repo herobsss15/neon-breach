@@ -17,6 +17,8 @@ python main.py
 No Windows, use `py -3.12 -m venv .venv` e execute os comandos de instalação e inicialização com `.venv\Scripts\python.exe` no lugar de `python`.
 
 ## Controles
+Pressione **C** na tela inicial para consultar todos os controles. **Esc** volta ao menu.
+
 Pressione Enter na tela inicial e use **1 — Edgerunner (Fácil)**, **2 — Samurai (Médio)** ou **3 — Ghostrunner (Difícil)** para destacar uma opção. Samurai começa selecionado. Pressione Enter para confirmar, ler o prólogo e seguir para o briefing com os comandos. No briefing, Enter abre a arena e Esc volta ao prólogo. Edgerunner mantém o balanceamento da v0.1. Reiniciar a partida mantém a dificuldade selecionada.
 
 WASD: movimento; mouse: mira; clique esquerdo: katana e aparar projéteis; Shift: dash; Espaço: foco; Esc: pausa. Na pausa, M volta ao menu e encerra a partida atual. Enter avança após a vitória ou tenta novamente após a derrota. R repete a fase e a dificuldade permanece a mesma durante a campanha.

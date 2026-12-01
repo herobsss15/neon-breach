@@ -3,6 +3,7 @@ from enum import StrEnum
 
 class State(StrEnum):
     MENU = 'menu'
+    CONTROLS = 'controls'
     DIFFICULTY = 'difficulty'
     PROLOGUE = 'prologue'
     BRIEFING = 'briefing'
@@ -16,6 +17,7 @@ class State(StrEnum):
 
 
 BACK = {
+    State.CONTROLS: State.MENU,
     State.PLAY: State.PAUSE,
     State.PAUSE: State.PLAY,
     State.PROLOGUE: State.DIFFICULTY,

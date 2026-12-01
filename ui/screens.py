@@ -11,6 +11,7 @@ from ui.transmissions import AFTER_LEVEL, OPENING, draw_transmission
 
 TITLES = {
     State.MENU: 'NEON//BREACH',
+    State.CONTROLS: 'CONTROLES',
     State.DIFFICULTY: 'DIFICULDADE',
     State.BRIEFING: 'BRIEFING',
     State.LOST: 'SINAL PERDIDO',
@@ -65,7 +66,11 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         pg.draw.rect(ui.screen, (12,34,43), button, border_radius=3)
         pg.draw.rect(ui.screen, tint(CYAN, .58), button, 1, border_radius=3)
         ui.text('ENTER - iniciar', W//2, 375, CYAN, ui.font, True)
-        ui.text('Q - sair', W//2, 415, WHITE, ui.small, True)
+        ui.text('C - ver controles', W//2, 425, WHITE, ui.small, True)
+        ui.text('Q - sair', W//2, 459, WHITE, ui.small, True)
+        return
+    if state == State.CONTROLS:
+        draw_controls(ui)
         return
     if state == State.DIFFICULTY:
         for i, (key, difficulty) in enumerate(DIFFICULTIES.items(), 1):
@@ -121,6 +126,37 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         lines.append('M - menu  |  Q - sair')
     for i, line in enumerate(lines):
         ui.text(line, W//2, 230+i*38, WHITE, ui.font, True)
+
+
+def draw_controls(ui):
+    columns = (
+        ('NA ARENA', (
+            ('WASD', 'Mover'),
+            ('Mouse', 'Mirar'),
+            ('Clique esquerdo', 'Katana e aparo'),
+            ('Shift', 'Dash invulnerável'),
+            ('Espaço', 'Desacelerar o tempo'),
+            ('E', 'Desligar núcleo (última fase)'),
+        )),
+        ('NOS MENUS', (
+            ('C', 'Ver controles no menu inicial'),
+            ('1 / 2 / 3', 'Selecionar dificuldade'),
+            ('Enter', 'Confirmar / avançar / retomar'),
+            ('Esc', 'Voltar, pausar ou continuar'),
+            ('R', 'Reiniciar (pausa/resultado)'),
+            ('M', 'Menu (pausa/resultados/fim)'),
+            ('Q', 'Sair do jogo fora da arena'),
+        )),
+    )
+    for x, (heading, bindings) in zip((62, 494), columns):
+        panel = pg.Rect(x, 194, 404, 277)
+        pg.draw.rect(ui.screen, (10, 21, 32), panel, border_radius=4)
+        pg.draw.rect(ui.screen, tint(CYAN, .38), panel, 1, border_radius=4)
+        ui.text(heading, x+16, 210, CYAN, ui.small)
+        for index, (key, action) in enumerate(bindings):
+            y = 242+index*32
+            ui.text(f'{key} — {action}', x+16, y, WHITE, ui.small)
+    ui.text('ESC - voltar ao menu', W//2, 518, WHITE, ui.font, True)
 
 
 def draw_victory(ui, session, next_level, score_line):
