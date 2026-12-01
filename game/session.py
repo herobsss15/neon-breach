@@ -6,7 +6,7 @@ from game.settings import (
 from game.states import State
 from levels.base import Level
 from systems.audio import Audio
-from systems.combat import Combat
+from systems.combat import Combat, HitSource
 from systems.effects import Effects
 
 
@@ -23,6 +23,7 @@ class Session:
         self.effects = Effects(self.player.aim)
         self.elapsed = 0
         self.slow = False
+        self.death_cause: HitSource | None = None
 
     @property
     def katana_reach(self) -> float:
@@ -55,7 +56,9 @@ class Session:
         if was_dashing:
             self.effects.record_dash(previous_pos, player)
 
-        if self.combat.update(world_dt, player.pos, was_dashing or player.dash > 0):
+        hit = self.combat.update(world_dt, player.pos, was_dashing or player.dash > 0)
+        if hit is not None:
+            self.death_cause = hit
             self.effects.burst(player.pos, CYAN)
             self.audio.play('death')
             self.effects.impact(5)

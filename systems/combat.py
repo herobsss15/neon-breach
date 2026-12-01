@@ -1,3 +1,5 @@
+from enum import Enum, auto
+
 from pygame import Vector2 as V
 
 from game.settings import (
@@ -5,6 +7,11 @@ from game.settings import (
     KATANA_POINT_BLANK, PARRY_POINT_BLANK, PINK, SLASH_DURATION, WHITE,
 )
 from systems.collision import clear_path, player_hitbox, unit
+
+
+class HitSource(Enum):
+    PROJECTILE = auto()
+    MELEE = auto()
 
 
 def within_swing(delta, aim, reach, point_blank):
@@ -53,11 +60,11 @@ class Combat:
             effects.impact(4)
             effects.hitstop = HITSTOP
 
-    def update(self, dt, player_pos, invulnerable):
+    def update(self, dt, player_pos, invulnerable) -> HitSource | None:
         bullet_count = len(self.bullets)
         for e in self.enemies:
             if e.update(dt,player_pos,self.walls,self.bullets) and not invulnerable:
-                return True
+                return HitSource.MELEE
         if len(self.bullets) > bullet_count:
             self.audio.play('shot')
         target = player_hitbox(player_pos)
@@ -70,5 +77,5 @@ class Combat:
             if target.clipline(old,b.pos):
                 self.bullets.remove(b)
                 if not invulnerable:
-                    return True
-        return False
+                    return HitSource.PROJECTILE
+        return None

@@ -3,6 +3,7 @@ import pygame as pg
 from game.difficulty import DEFAULT_DIFFICULTY, DIFFICULTIES
 from game.settings import CYAN, H, PINK, W, WHITE
 from game.states import State
+from systems.combat import HitSource
 
 
 TITLES = {
@@ -14,6 +15,16 @@ TITLES = {
     State.PAUSE: 'PAUSADO',
 }
 TITLE_Y = {State.MENU: 225, State.DIFFICULTY: 190, State.BRIEFING: 120}
+DEATH_TIPS = {
+    HitSource.PROJECTILE: (
+        'Use as paredes como cobertura quando varios guardas estiverem mirando.',
+        'Segure Espaco para ganhar tempo e corte o projetil quando ele estiver perto.',
+    ),
+    HitSource.MELEE: (
+        'Quando a linha do ataque aparecer, esquive para o lado.',
+        'Use Shift para escapar e ataque enquanto o inimigo se recupera.',
+    ),
+}
 
 
 def draw_screen(ui, session, state, next_level, selected_difficulty):
@@ -61,6 +72,17 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         elif state == State.WON:
             lines.extend(['Campanha concluida', 'ENTER ou R - repetir fase'])
         else:
+            tips = DEATH_TIPS.get(session.death_cause)
+            if tips:
+                ui.text(lines[0], W//2, 230, WHITE, ui.font, True)
+                ui.text('DICAS PARA A PROXIMA TENTATIVA', W//2, 300, CYAN, ui.small, True)
+                for i, tip in enumerate(tips):
+                    ui.text(tip, W//2, 335+i*30, WHITE, ui.small, True)
+                if session.level.hint:
+                    ui.text(session.level.hint, W//2, 395, CYAN, ui.small, True)
+                ui.text('ENTER ou R - tentar novamente', W//2, 440, WHITE, ui.font, True)
+                ui.text('M - menu  |  Q - sair', W//2, 478, WHITE, ui.font, True)
+                return
             lines.append('ENTER ou R - tentar novamente')
         lines.append('M - menu  |  Q - sair')
     for i, line in enumerate(lines):

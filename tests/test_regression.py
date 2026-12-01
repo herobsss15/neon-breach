@@ -22,6 +22,7 @@ from game.settings import HITSTOP, ROOT
 from game.states import State
 from levels import LEVELS
 from systems.audio import Audio
+from systems.combat import HitSource
 
 V = pg.Vector2
 
@@ -188,6 +189,38 @@ class GameRegressionTests(unittest.TestCase):
                 self.assertEqual(labels, expected)
                 self.game.campaign.advance()
 
+    def test_projectile_death_shows_cover_and_parry_tips(self):
+        self.start()
+        self.session.combat.bullets.append(Bullet(self.session.player.pos, (0, 0)))
+        self.update()
+        self.assertEqual(self.game.state, State.LOST)
+        self.assertIs(self.session.death_cause, HitSource.PROJECTILE)
+        renderer = self.game.renderer
+        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+            renderer.draw(self.game.campaign, self.game.state)
+        lines = [call.args[0] for call in draw_text.call_args_list]
+        self.assertTrue(any('cobertura' in line for line in lines))
+        self.assertTrue(any('corte o projetil' in line for line in lines))
+        self.press(pg.K_RETURN)
+        self.assertIsNone(self.session.death_cause)
+
+    def test_defeat_shows_the_current_phase_hint(self):
+        self.start()
+        renderer = self.game.renderer
+        for index, enemy_name in ((2, 'Bulwark'), (3, 'Hunter')):
+            with self.subTest(enemy=enemy_name):
+                while self.game.campaign.level_index < index:
+                    self.game.campaign.advance()
+                self.game.state = State.PLAY
+                self.session.combat.bullets.append(Bullet(self.session.player.pos, (0, 0)))
+                self.update()
+                self.assertEqual(self.game.state, State.LOST)
+                with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+                    renderer.draw(self.game.campaign, self.game.state)
+                lines = [call.args[0] for call in draw_text.call_args_list]
+                self.assertIn(LEVELS[index].hint, lines)
+                self.assertTrue(any(enemy_name in line for line in lines))
+
     def test_audio_without_mixer(self):
         pg.mixer.quit()
         audio = Audio()
@@ -241,6 +274,13 @@ class GameRegressionTests(unittest.TestCase):
                     for _ in range(35):
                         self.update(.02)
                     self.assertEqual(self.game.state, State.PLAY if dodge else State.LOST)
+                    self.assertIs(self.session.death_cause, None if dodge else HitSource.MELEE)
+                    if not dodge:
+                        renderer = self.game.renderer
+                        with patch.object(renderer, 'text', wraps=renderer.text) as draw_text:
+                            renderer.draw(self.game.campaign, self.game.state)
+                        self.assertTrue(any('esquive para o lado' in call.args[0]
+                                            for call in draw_text.call_args_list))
 
     def test_parry_hitstop_shake_audio_trails_and_dash_invulnerability(self):
         self.start()
