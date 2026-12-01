@@ -1,4 +1,9 @@
 # NEON//BREACH
+
+**v0.7.1 — Release Candidate**
+
+*One blade. One life. No second chances.*
+
 Jogo de ação 2D com Pygame. Elimine todos os inimigos e alcance a saída em cada uma das quatro fases. Jogador e inimigos caem com um golpe válido. O dash protege contra ataques, e o escudo do Bulwark bloqueia golpes frontais.
 
 Você é N-01, uma unidade experimental da Kurogane Tech. Durante uma sincronização neural, você recusa uma ordem pela primeira vez. A campanha acompanha sua fuga pelos quatro setores da instalação e a descoberta de quem controla seu corpo.
@@ -16,6 +21,8 @@ python main.py
 
 No Windows, use `py -3.12 -m venv .venv` e execute os comandos de instalação e inicialização com `.venv\Scripts\python.exe` no lugar de `python`.
 
+O jogo usa **pygame-ce** para vídeo, áudio e entrada. **PyInstaller** é necessário apenas para compilar. O executável inclui o ambiente de execução, então quem recebe o ZIP só precisa extrair os arquivos.
+
 ## Controles
 Pressione **C** na tela inicial para consultar todos os controles. **Esc** volta ao menu.
 
@@ -30,7 +37,7 @@ As páginas de história introduzem cada fase. O briefing e as telas de vitória
 1. **Corporate Breach** reúne seis Enforcers na arena original.
 2. **Security Lockdown** introduz os Ronins corpo a corpo e o tiro telegrafado do Sentinel.
 3. **Containment Grid** introduz o escudo frontal do Bulwark.
-4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash. Depois de eliminar os inimigos, aproxime-se do terminal e pressione E para desligar o núcleo e liberar a saída.
+4. **Executive Override** combina os arquétipos anteriores com dois Hunters capazes de usar dash. Depois de eliminar os inimigos, aproxime-se do terminal e pressione **E** para liberar a saída.
 
 Na vitória da última fase, Enter abre o epílogo depois da transmissão final. Enter novamente mostra a tela de fim da demo.
 
@@ -38,17 +45,22 @@ O visual de cada setor acompanha sua função. Corporate Breach é o saguão azu
 
 ## Build Windows
 
-A workflow **Build Windows** usa um runner Windows com Python 3.12. Execute-a pela aba **Actions** ou deixe que rode após um push para `main`. Baixe o artefato **NeonBreach-Windows**, extraia o ZIP e abra `NeonBreach.exe`. O ZIP para entrega deve incluir o executável e a pasta `assets` ao lado.
+A workflow **Build Windows** usa um runner Windows com Python 3.12. Ela verifica a sintaxe, executa a suíte de testes com SDL em modo headless e só compila depois que essas verificações passam.
+
+1. No GitHub, abra **Actions → Build Windows → Run workflow** e selecione a branch que contém a versão candidata. A workflow também roda após um push para `main`.
+2. Após a execução bem-sucedida, abra o resumo e baixe **NeonBreach-Windows.zip** em **Artifacts**.
+3. Extraia tudo e execute `NeonBreach.exe` com a pasta `assets` ao lado. Para a entrega acadêmica, envie esse mesmo ZIP.
 
 Para gerar a mesma estrutura localmente no Windows, após instalar as dependências, use o PowerShell:
 
 ```powershell
-.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name NeonBreach main.py
-Copy-Item assets dist/assets -Recurse
-Compress-Archive -Path dist/* -DestinationPath NeonBreach-Windows.zip
+.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name NeonBreach --icon packaging/NeonBreach.ico main.py
+New-Item -ItemType Directory -Path dist/assets
+Copy-Item assets/Level3.mp3 dist/assets/Level3.mp3
+Compress-Archive -Path dist/NeonBreach.exe,dist/assets -DestinationPath dist/NeonBreach-Windows.zip
 ```
 
-Empacote a partir de uma pasta `dist` nova. Executando pelo código-fonte, a trilha é lida da pasta `assets` na raiz do projeto. No pacote, é lida da pasta `assets` ao lado do executável. Em ambos os casos você pode iniciar de outro diretório.
+Empacote a partir de uma pasta `dist` nova. O ZIP contém apenas `NeonBreach.exe` e `assets/Level3.mp3`. Pelo código-fonte, a trilha é lida da pasta `assets` na raiz do projeto. No pacote, é lida da pasta `assets` ao lado do executável. Em ambos os casos você pode iniciar de outro diretório. Se houver falha de áudio, o jogo continua e registra o diagnóstico no terminal ou, no executável Windows sem console, em `%LOCALAPPDATA%\NeonBreach\audio.log`.
 
 ## Arquitetura
 
@@ -62,6 +74,7 @@ Empacote a partir de uma pasta `dist` nova. Executando pelo código-fonte, a tri
 | `levels/` | Uma configuração por arena e a ordem da campanha em `levels/__init__.py`. |
 | `systems/` | Combate, colisão, áudio e efeitos, incluindo o relógio do hitstop. |
 | `ui/` | Desenho da arena, HUD e telas de menu e resultado. |
+| `tests/` e `packaging/` | Suíte de regressão e ícone original usado na compilação Windows. |
 
 ### Adicionar um inimigo
 
@@ -79,4 +92,7 @@ Edite `game/settings.py` para alterar os valores-base de alcance, movimento, rec
 
 Na raiz, com o ambiente virtual ativado, execute `python -m unittest discover -v`. A suíte usa os drivers dummy do SDL e inclui o replay de 480 quadros de Corporate Breach em Edgerunner, comparado com a referência da v0.1. Também verifica progressão, transições, inimigos, áudio e efeitos.
 
-A música vem do material da disciplina. Os gráficos e efeitos sonoros são gerados por código.
+## Créditos e distribuição
+
+- **Trilha sonora** — `Level3.mp3` foi fornecida no material acadêmico da disciplina. A autoria, a licença e a permissão de redistribuição pública não estão documentadas no projeto. O ZIP foi preparado para entrega acadêmica. Verifique os direitos da faixa antes de publicar o jogo ou disponibilizar publicamente o pacote que a inclui.
+- **Arte e efeitos sonoros** — os gráficos e efeitos do jogo são gerados por código. O ícone original está em `packaging/NeonBreach.ico` e é incorporado ao executável Windows.

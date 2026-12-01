@@ -25,6 +25,15 @@ def clear_path(a, b, walls):
     return not any(w.clipline(a, b) for w in walls)
 
 
+def first_wall_impact(origin, end, walls):
+    """Squared distance along this segment to the nearest wall, or infinity."""
+    return min(
+        (origin.distance_squared_to(hit[0]) for wall in walls
+         if (hit := wall.clipline(origin, end))),
+        default=float('inf'),
+    )
+
+
 def pursuit_direction(pos, target, walls):
     if clear_path(pos, target, walls):
         return unit(target-pos)

@@ -6,6 +6,7 @@ from game.states import State
 from systems.combat import HitSource
 from ui.arena import tint
 from ui.lore import EPILOGUE, draw_lore, draw_story_page
+from ui.text_layout import fit_text
 from ui.transmissions import AFTER_LEVEL, OPENING, draw_transmission
 
 
@@ -68,6 +69,8 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
         ui.text('ENTER - iniciar', W//2, 375, CYAN, ui.font, True)
         ui.text('C - ver controles', W//2, 425, WHITE, ui.small, True)
         ui.text('Q - sair', W//2, 459, WHITE, ui.small, True)
+        ui.text('WASD mover  ·  Mouse mirar  ·  Clique esquerdo katana/aparo  ·  Shift dash  ·  Espaço foco  ·  Esc pausa',
+                W//2, 506, WHITE, ui.compact, True)
         return
     if state == State.CONTROLS:
         draw_controls(ui)
@@ -97,8 +100,8 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
             'Espaço — desacelerar  |  Esc — pausar',
             'Um tiro pode matar você.',
         ]
-        for i, line in enumerate(lines):
-            ui.text(line, 522, 247+i*25, WHITE, ui.small)
+        for line, font, offset in fit_text(lines, (ui.small, ui.compact), 374, 205, paragraph_gap=6):
+            ui.text(line, 522, 247+offset, WHITE, font)
         ui.text('ENTER - entrar na arena  |  ESC - voltar', W//2, 482, WHITE, ui.font, True)
         return
     elif state == State.PAUSE:
@@ -115,10 +118,12 @@ def draw_screen(ui, session, state, next_level, selected_difficulty):
             if tips:
                 ui.text(lines[0], W//2, 230, WHITE, ui.font, True)
                 ui.text('DICAS PARA A PROXIMA TENTATIVA', W//2, 300, CYAN, ui.small, True)
-                for i, tip in enumerate(tips):
-                    ui.text(tip, W//2, 335+i*30, WHITE, ui.small, True)
+                fonts = (ui.small, ui.compact)
+                for tip, font, offset in fit_text(tips, fonts, W-140, 65, paragraph_gap=7):
+                    ui.text(tip, W//2, 326+offset, WHITE, font, True)
                 if session.level.hint:
-                    ui.text(session.level.hint, W//2, 395, CYAN, ui.small, True)
+                    for line, font, offset in fit_text((session.level.hint,), fonts, W-140, 42):
+                        ui.text(line, W//2, 400+offset, CYAN, font, True)
                 ui.text('ENTER ou R - tentar novamente', W//2, 440, WHITE, ui.font, True)
                 ui.text('M - menu  |  Q - sair', W//2, 478, WHITE, ui.font, True)
                 return
@@ -171,7 +176,8 @@ def draw_victory(ui, session, next_level, score_line):
         if message:
             draw_transmission(ui, pg.Rect(164, 213, 632, 123), message)
         ui.text(f'Próxima fase: {next_level.name}', W//2, 356, WHITE, ui.font, True)
-        ui.text(next_level.hint, W//2, 384, WHITE, ui.small, True)
+        for line, font, offset in fit_text((next_level.hint,), (ui.small, ui.compact), W-150, 38):
+            ui.text(line, W//2, 384+offset, WHITE, font, True)
         draw_enemy_previews(ui, next_level, session.difficulty)
         ui.text('ENTER - avançar  |  R - repetir fase', W//2, 513, WHITE, ui.font, True)
     ui.text('M - menu  |  Q - sair', W//2, 548, WHITE, ui.font, True)

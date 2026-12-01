@@ -13,10 +13,13 @@ from ui.screens import draw_screen
 class Renderer:
     def __init__(self, screen):
         self.screen = screen
-        self.font = pg.font.SysFont('consolas', 20)
-        self.big = pg.font.SysFont('consolas', 64, bold=True)
+        mono = 'consolas,dejavusansmono,liberationmono,couriernew'
+        self.font = pg.font.SysFont(mono, 20)
+        self.big = pg.font.SysFont(mono, 64, bold=True)
         self.logo = pg.font.SysFont('bahnschrift,dejavusans', 68, bold=True)
-        self.small = pg.font.SysFont('consolas', 16)
+        self.small = pg.font.SysFont(mono, 16)
+        self.compact = pg.font.SysFont(mono, 14)
+        self.micro = pg.font.SysFont(mono, 12)
         self.arena = ArenaArt()
         self.motion = MenuMotion()
 

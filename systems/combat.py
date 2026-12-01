@@ -3,10 +3,10 @@ from enum import Enum, auto
 from pygame import Vector2 as V
 
 from game.settings import (
-    ATTACK_COOLDOWN, CYAN, HITSTOP, KATANA_FORWARD_DOT,
+    ARENA, ATTACK_COOLDOWN, CYAN, HITSTOP, KATANA_FORWARD_DOT,
     KATANA_POINT_BLANK, PARRY_POINT_BLANK, PINK, SLASH_DURATION, WHITE,
 )
-from systems.collision import clear_path, player_hitbox, unit
+from systems.collision import clear_path, first_wall_impact, player_hitbox, unit
 
 
 class HitSource(Enum):
@@ -48,7 +48,7 @@ class Combat:
                 hit = True
         for b in self.bullets[:]:
             delta = b.pos-p.pos
-            if within_swing(delta, p.aim, reach, PARRY_POINT_BLANK):
+            if within_swing(delta, p.aim, reach, PARRY_POINT_BLANK) and clear_path(p.pos, b.pos, self.walls):
                 self.bullets.remove(b)
                 effects.burst(b.pos, CYAN)
                 parried = True
@@ -70,12 +70,15 @@ class Combat:
         target = player_hitbox(player_pos)
         for b in self.bullets[:]:
             old = V(b.pos)
-            if not b.update(dt,self.walls):
-                self.bullets.remove(b)
-                continue
-            # Segment collision avoids bullets tunneling through the player.
-            if target.clipline(old,b.pos):
+            b.update(dt)
+            wall = first_wall_impact(old, b.pos, self.walls)
+            hit = target.clipline(old, b.pos)
+            # Cover wins ties. A player hit before the wall also counts on a
+            # frame where the projectile would otherwise leave the arena.
+            if hit and ARENA.collidepoint(hit[0]) and old.distance_squared_to(hit[0]) < wall:
                 self.bullets.remove(b)
                 if not invulnerable:
                     return HitSource.PROJECTILE
+            elif wall != float('inf') or not ARENA.collidepoint(b.pos):
+                self.bullets.remove(b)
         return None

@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -11,11 +15,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m py_compile main.py
-      - run: pyinstaller --onefile --windowed --name NeonBreach main.py
-      - run: Copy-Item assets dist/assets -Recurse
-      - uses: actions/upload-artifact@v4
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pygame; assert pygame.IS_CE, 'pygame-ce is required'"
+      - name: Check Python syntax
+        run: python -m compileall -q main.py game entities levels systems ui tests
+      - name: Run regression tests
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          @'
+          import sys
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests", top_level_dir=".")
+          count = suite.countTestCases()
+          if count < 25:
+              sys.exit(f"Expected at least 25 tests, discovered {count}")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          sys.exit(not result.wasSuccessful())
+          '@ | python -
+      - name: Build executable
+        run: python -m PyInstaller --onefile --windowed --name NeonBreach --icon packaging/NeonBreach.ico main.py
+      - name: Package the executable and runtime asset
+        run: |
+          New-Item -ItemType Directory -Path dist/assets
+          Copy-Item assets/Level3.mp3 dist/assets/Level3.mp3
+          Compress-Archive -Path dist/NeonBreach.exe,dist/assets -DestinationPath dist/NeonBreach-Windows.zip
+          python -m zipfile -t dist/NeonBreach-Windows.zip
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v7
         with:
-          name: NeonBreach-Windows
-          path: dist/
+          path: dist/NeonBreach-Windows.zip
+          archive: false
+          if-no-files-found: error

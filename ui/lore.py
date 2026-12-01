@@ -4,6 +4,7 @@ import pygame as pg
 
 from game.settings import CYAN, W, WHITE
 from ui.arena import tint
+from ui.text_layout import fit_text
 
 
 CHAPTERS = {
@@ -59,19 +60,6 @@ EPILOGUE = (
 )
 
 
-def wrap_paragraph(text, font, width):
-    line = ''
-    for word in text.split():
-        candidate = f'{line} {word}' if line else word
-        if line and font.size(candidate)[0] > width:
-            yield line
-            line = word
-        else:
-            line = candidate
-    if line:
-        yield line
-
-
 def draw_lore(ui, level, *, prologue):
     title, paragraphs = CHAPTERS.get(level.name, (level.name, ()))
     action = 'ver controles' if prologue else 'entrar na arena'
@@ -83,10 +71,8 @@ def draw_story_page(ui, title, paragraphs, action):
     panel = pg.Rect(101, 187, 758, 305)
     pg.draw.rect(ui.screen, (10, 21, 32), panel, border_radius=4)
     pg.draw.rect(ui.screen, tint(CYAN, .38), panel, 1, border_radius=4)
-    y = panel.top+28
-    for paragraph in paragraphs:
-        for line in wrap_paragraph(paragraph, ui.font, panel.width-64):
-            ui.text(line, panel.x+32, y, WHITE, ui.font)
-            y += ui.font.get_linesize()
-        y += 10
+    for line, font, offset in fit_text(
+        paragraphs, (ui.font, ui.small, ui.compact), panel.width-64, panel.height-48, paragraph_gap=10,
+    ):
+        ui.text(line, panel.x+32, panel.top+28+offset, WHITE, font)
     ui.text(f'ENTER - {action}  |  ESC - voltar', W//2, 518, WHITE, ui.font, True)

@@ -4,6 +4,7 @@ import pygame as pg
 
 from game.settings import CYAN, WHITE
 from ui.arena import tint
+from ui.text_layout import fit_text
 
 
 OPENING = (
@@ -68,8 +69,14 @@ def draw_transmission(ui, rect, message):
     pg.draw.rect(ui.screen, (10, 21, 32), rect, border_radius=4)
     pg.draw.rect(ui.screen, tint(CYAN, .38), rect, 1, border_radius=4)
     pg.draw.rect(ui.screen, CYAN, (rect.x, rect.y, 3, 34), border_radius=2)
-    ui.text(title, rect.x+18, rect.y+10, CYAN, ui.small)
-    pg.draw.line(ui.screen, tint(CYAN, .26), (rect.x+17, rect.y+33), (rect.right-17, rect.y+33))
-    for i, line in enumerate(lines):
-        color = CYAN if line.startswith('>') else WHITE
-        ui.text(line, rect.x+18, rect.y+43+i*19, color, ui.small)
+    width = rect.width-36
+    fonts = (ui.small, ui.compact, ui.micro)
+    header = list(fit_text((title,), fonts, width, 32))
+    for line, font, offset in header:
+        ui.text(line, rect.x+18, rect.y+9+offset, CYAN, font)
+    _, last_font, last_offset = header[-1]
+    divider = rect.y+max(33, 13+last_offset+last_font.get_linesize())
+    pg.draw.line(ui.screen, tint(CYAN, .26), (rect.x+17, divider), (rect.right-17, divider))
+    top = divider+7
+    for line, font, offset in fit_text(lines, fonts, width, rect.bottom-top-4):
+        ui.text(line, rect.x+18, top+offset, CYAN if line.startswith('>') else WHITE, font)
